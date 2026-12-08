@@ -1,0 +1,1 @@
+The previous draft failed a code check: {reason}. Use only numbers exactly as stated in the reviewed fields; omit financial figures. Each activity evidence must be copied exactly from project.approach.

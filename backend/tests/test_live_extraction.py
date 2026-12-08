@@ -10,7 +10,9 @@ from unittest.mock import patch
 import http_api as server  # Initializes the engine import path.
 from fzulg_draft.ai.extraction import ExtractedEnquiry
 from fzulg_draft.records.intake import IntakeError, _is_claudes_record
+from fzulg_draft.records.extraction_result import prompt_fingerprint
 from ai.extract import extract_enquiry
+from ai.prompt_loader import load_agent_prompt
 from ai.review import QAIssue, QAResult
 
 
@@ -31,6 +33,8 @@ class ExtractionRevisionTests(unittest.TestCase):
         self.assertEqual(payload['previous_extraction']['understanding']['applicant'], extracted.understanding.applicant)
         self.assertEqual(qa['status'], 'checked')
         self.assertTrue(_is_claudes_record(record))
+        self.assertEqual(second_call['input'][0]['content'], load_agent_prompt('extractor'))
+        self.assertEqual(record.run.prompt_sha256, prompt_fingerprint(load_agent_prompt('extractor')))
 
 
 if __name__ == '__main__':

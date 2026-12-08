@@ -5,6 +5,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 from ai.report_writer import Activity, ReportWording, apply_wording, generate_wording, safe_fallback, validate_wording
+from ai.prompt_loader import load_agent_prompt
 
 
 class WordingTests(unittest.TestCase):
@@ -74,6 +75,7 @@ class WordingTests(unittest.TestCase):
         self.assertEqual(result.summary, self.wording.summary)
         self.assertEqual(client.return_value.responses.parse.call_count, 2)
         retry = client.return_value.responses.parse.call_args_list[1].kwargs
+        self.assertEqual(retry['input'][0]['content'], load_agent_prompt('report_writer'))
         payload = json.loads(retry['input'][1]['content'])
         self.assertEqual(payload['previous_draft']['summary'], 'There were 99 tests.')
         self.assertIn('number not found', payload['reviewer_feedback'][0])
