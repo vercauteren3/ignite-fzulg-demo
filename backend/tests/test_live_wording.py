@@ -11,7 +11,6 @@ from ai.report_writer import (
     ReportWording,
     apply_wording,
     generate_wording,
-    safe_fallback,
     validate_wording,
 )
 
@@ -30,7 +29,9 @@ class WordingTests(unittest.TestCase):
                     text="Compare the formulations.",
                     field="project.approach",
                     evidence="Testing three formulations",
-                )
+                ),
+                Activity(text="Build a test set-up.", field="project.approach", evidence="Testing"),
+                Activity(text="Record the results.", field="project.approach", evidence="formulations"),
             ],
         )
 
@@ -40,7 +41,7 @@ class WordingTests(unittest.TestCase):
             validate_wording(self.wording, self.record)
 
     def test_evidence_accepts_equivalent_apostrophes_and_spacing(self):
-        self.record.fields[0].value = 'They’re testing  three formulations.'
+        self.record.fields[0].value = "They’re testing  three formulations."
         self.wording.activities[0].evidence = "They're testing three formulations."
         self.assertEqual(validate_wording(self.wording, self.record), self.wording)
 
@@ -117,43 +118,57 @@ class WordingTests(unittest.TestCase):
         self.assertEqual(payload["previous_draft"]["summary"], "There were 99 tests.")
         self.assertIn("number not found", payload["reviewer_feedback"][0])
 
-    def test_fallback_avoids_invented_work_packages(self):
-        view = {
-            "html": '<table class="doc-wp"><tr><td>Invented task</td></tr></table>€83,300',
-            "markdown": "## Qualifying R&D activities\n\nInvented task\n\n"
-            "## Estimated eligible costs\n\n€83,300",
-        }
-        result = safe_fallback(view, self.record)
-        for key in ("html", "markdown"):
-            self.assertNotIn("Invented task", result[key])
-            self.assertIn("Testing three formulations", result[key])
-            self.assertIn("€83,300", result[key])
+    def test_the_client_we_never_reaches_the_report(self):
+        self.wording.summary = "We are developing a recyclable coating."
+        with self.assertRaisesRegex(ValueError, "first person"):
+            validate_wording(self.wording, self.record)
 
-    def test_fallback_title_does_not_cut_off_the_project_description(self):
-        self.record.fields.extend([
-            SimpleNamespace(field='company.company_name', value='Steinbrücke Bau GmbH'),
-            SimpleNamespace(field='project.project_title', value=None),
-            SimpleNamespace(field='project.problem', value='The team wants to develop a repair mixture that gains strength quickly at low temperatures without needing external heating.'),
-        ])
-        view = {'title': 'The team wants to develop a repair mixture without',
-                'html': '<h1>Old</h1><table class="doc-wp"><tr><td>Old</td></tr></table>',
-                'markdown': '# Old\n\n## Qualifying R&D activities\n\nOld\n\n## Estimated eligible costs\n\nCosts'}
-        result = safe_fallback(view, self.record)
-        self.assertIn('without needing external heating', result['title'])
-        self.assertIn('Steinbrücke Bau GmbH', result['title'])
-        self.assertIn('without needing external heating', result['html'])
+    def test_at_least_three_activities(self):
+        self.wording.activities = self.wording.activities[:1]
+        with self.assertRaisesRegex(ValueError, "at least 3"):
+            validate_wording(self.wording, self.record)
 
-    def test_long_fallback_title_uses_a_complete_generic_title(self):
-        self.record.fields.extend([
-            SimpleNamespace(field='company.company_name', value='Example GmbH'),
-            SimpleNamespace(field='project.project_title', value=None),
-            SimpleNamespace(field='project.problem', value='This project ' + 'describes a long technical objective ' * 20),
-        ])
-        view = {'title': 'A cut-off title',
-                'html': '<h1>Old</h1><table class="doc-wp"><tr><td>Old</td></tr></table>',
-                'markdown': '# Old\n\n## Qualifying R&D activities\n\nOld\n\n## Estimated eligible costs\n\nCosts'}
-        result = safe_fallback(view, self.record)
-        self.assertEqual(result['title'], 'Example GmbH — R&D project')
+    def test_an_activity_may_rest_on_the_success_criteria(self):
+        self.record.fields.append(
+            SimpleNamespace(field="project.success_criteria", value="They will measure barrier strength.")
+        )
+        self.wording.activities[2] = Activity(
+            text="Measure the barrier strength.",
+            field="project.success_criteria",
+            evidence="barrier strength",
+        )
+        self.assertEqual(validate_wording(self.wording, self.record), self.wording)
+
+    def test_an_activity_may_not_rest_on_the_problem(self):
+        self.record.fields.append(
+            SimpleNamespace(field="project.problem", value="Coatings are not recyclable.")
+        )
+        self.wording.activities[2] = Activity(
+            text="Make coatings recyclable.", field="project.problem", evidence="not recyclable"
+        )
+        with self.assertRaises(ValueError):
+            validate_wording(self.wording, self.record)
+
+    def test_an_activity_without_evidence_is_dropped_when_three_remain(self):
+        self.wording.activities.append(
+            Activity(text="Invented step.", field="project.approach", evidence="an invented quote")
+        )
+        result = validate_wording(self.wording, self.record)
+        self.assertEqual([a.text for a in result.activities][-1], "Record the results.")
+        self.assertEqual(len(result.activities), 3)
+
+    def test_evidence_found_in_another_allowed_field_is_accepted(self):
+        self.record.fields.append(SimpleNamespace(field="costs.contractor", value="a lab measuring moisture"))
+        self.wording.activities[2] = Activity(
+            text="A lab measures moisture.", field="project.approach", evidence="a lab measuring moisture"
+        )
+        result = validate_wording(self.wording, self.record)
+        self.assertEqual(result.activities[2].field, "costs.contractor")
+
+    def test_the_retry_names_the_evidence_that_was_not_found(self):
+        self.wording.activities[0].evidence = "an invented quote"
+        with self.assertRaisesRegex(ValueError, "an invented quote"):
+            validate_wording(self.wording, self.record)
 
 
 if __name__ == "__main__":

@@ -98,10 +98,10 @@ def test_the_sample_is_a_pdf_of_at_most_four_pages() -> None:
     assert result.scale[0] == 1.0  # the application text is never shrunk for the sample
 
 
-def test_the_notes_do_not_force_an_unnecessary_new_page() -> None:
+def test_the_notes_always_start_on_a_new_page() -> None:
     flow = _flowables(parse(_sample_report_html()), (1.0, 1.0), 400)
     breaks = [i for i, f in enumerate(flow) if isinstance(f, PageBreak)]
-    assert len(breaks) == 0
+    assert len(breaks) == 1
 
 
 def test_too_much_text_is_made_smaller_and_reported() -> None:
@@ -274,3 +274,12 @@ def test_to_do_tables_have_a_box_column_and_full_width_group_rows() -> None:
     assert isinstance(table._cellvalues[2][0], _Box)  # the tick box, like the NO. column of the activities
     assert any(c[0] == "SPAN" and tuple(c[1]) == (0, 1) for c in table._spanCmds)  # the group label spans
     assert any(c[0] == "NOSPLIT" and tuple(c[1]) == (0, 1) for c in table._nosplitCmds)  # stays with its row
+
+
+def test_the_activities_list_is_numbered() -> None:
+    from reportlab.platypus import ListFlowable  # noqa: PLC0415
+
+    html = "<h2>3 Qualifying R&amp;D activities</h2><ul><li>Build a chamber.</li><li>Compare.</li></ul>"
+    flow = _flowables(parse(html), (1.0, 1.0), 400)
+    lists = [f for f in flow if isinstance(f, ListFlowable)]
+    assert lists and lists[0]._bulletType == "1"

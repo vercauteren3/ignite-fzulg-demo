@@ -16,6 +16,7 @@ What you return becomes part of an application to a German authority, so a wrong
 3. Words for numbers count: "Four engineers" gives team_size 4 with the quote "Four engineers".
 4. Text fields (problem, uncertainty, novelty, approach, and the other descriptive fields such as success_criteria, beyond_routine, work_plan, linked_companies) hold the client's own sentences, copied, not rewritten or improved. Put each sentence where it belongs:
    - uncertainty is only technical: what is not yet known or could fail technically. "We are not sure customers will like it" is commercial risk, not technical uncertainty; leave uncertainty not_given if that is all there is.
+   - each sentence goes in one field only. Do not copy the approach into work_plan or success_criteria: work_plan needs phases, timing or effort, and success_criteria needs targets the result is judged by. Leave them not_given otherwise.
    - novelty is what differs from existing products or methods. If the enquiry does not say what is new, use not_given; do not restate the goal as novelty.
 5. A question is not a fact: "Can we still claim 2024?" does not make 2024 a claim year.
 6. When something is unclear, put it in `understanding.ambiguities` instead of choosing silently: a range ("200-250k"), a total for several years, a figure for the whole group, an amount in another currency, a past figure next to a planned one, two projects in one message. A figure you cannot take as it stands is left not_given; the ambiguity line keeps it visible for the consultant.

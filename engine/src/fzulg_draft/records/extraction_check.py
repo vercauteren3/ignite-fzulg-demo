@@ -332,3 +332,29 @@ def _unused_numbers(e: ExtractedEnquiry, enquiry_text: str) -> tuple[str, ...]:
         for n in find_numbers(enquiry_text)
         if (n.month not in months if n.kind == "month" else n.value not in used)
     )
+
+
+# The same client sentence in two project fields: (field that keeps it, field that loses it). A work plan or
+# success criteria copied from the approach would make the checklist count a missing item as answered.
+COPIED_TEXT = (("approach", "work_plan"), ("approach", "success_criteria"), ("beyond_routine", "novelty"))
+
+
+def drop_copied_text(extracted: ExtractedEnquiry) -> ExtractedEnquiry:
+    """Clear a project field whose text only repeats (part of) another field (see COPIED_TEXT), so it stays
+    open."""
+    project = extracted.project
+    cleared = {}
+    for keep, drop in COPIED_TEXT:
+        kept, dropped = getattr(project, keep).value, getattr(project, drop).value
+        if kept and dropped and _same_text(kept, dropped):
+            cleared[drop] = getattr(project, drop).model_copy(
+                update={"value": None, "quote": None, "basis": "not_given"}
+            )
+    if not cleared:
+        return extracted
+    return extracted.model_copy(update={"project": project.model_copy(update=cleared)})
+
+
+def _same_text(kept: str, dropped: str) -> bool:
+    """The dropped field adds nothing: its text is the kept field's text or a part of it."""
+    return _normal(dropped).rstrip(".").casefold() in _normal(kept).casefold()

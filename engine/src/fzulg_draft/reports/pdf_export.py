@@ -10,7 +10,7 @@ turns it into blocks, and ReportLab lays them out:
 - Ignite's colours: aubergine headings, mint accents, slate secondary text, on white;
 - the Ignite Group logo top right on every page (the only image), and the footer of Ignite's flyers:
   "ignite-group.com · page n / N · EXPERTS IN FUNDING";
-- consultant notes flow after the report, with their heading kept with the following content.
+- the consultant notes always start on a new page, so the application pages can be sent without them.
 If the result has more than MAX_PAGES pages it is laid out again with smaller type: first the notes page
 (down to 78%), then the application (down to 82%). The page count comes back with the PDF, so the page can
 warn when even that is not enough.
@@ -43,6 +43,7 @@ from reportlab.platypus import (
     KeepTogether,
     ListFlowable,
     ListItem,
+    PageBreak,
     Paragraph,
     SimpleDocTemplate,
     Spacer,
@@ -315,8 +316,11 @@ def _flowables(blocks: list[Block], scale: tuple[float, float], width: float) ->
     s = scale[0]
     st = _styles(s)
     notes = False
+    activities = False  # inside 'Qualifying R&D activities': its list is numbered, like the activity table
     out: list[Flowable] = []
     for block in blocks:
+        if block.kind == "h2":
+            activities = "activities" in block.text.lower()
         if block.kind == "h2" and "doc-notes" in block.css:  # from here on: the notes page's size
             s = scale[1]
             st = _styles(s)
@@ -327,6 +331,8 @@ def _flowables(blocks: list[Block], scale: tuple[float, float], width: float) ->
                 _title(block.text, st["h1"], width),
             ]
         elif block.kind == "h2":
+            if "doc-notes" in block.css:
+                out.append(PageBreak())
             out.append(CondPageBreak(30 * mm))
             out.append(Paragraph(_numbered(block.text), st["h2"]))
         elif block.kind == "h3":
@@ -346,22 +352,42 @@ def _flowables(blocks: list[Block], scale: tuple[float, float], width: float) ->
             paragraph = Paragraph(text, st[style])
             out.append(KeepTogether([paragraph]) if style == "basis" else paragraph)
         elif block.kind == "ul":
-            items: list[Any] = [
-                ListItem(Paragraph(item, st["li"]), leftIndent=9 * s, value="•") for item in block.items
-            ]
-            out.append(
-                ListFlowable(
-                    items,
-                    bulletType="bullet",
-                    bulletColor=MINT,
-                    bulletFontSize=7 * s,
-                    leftIndent=9 * s,
-                    spaceAfter=2 * s,
-                )
-            )
+            out.append(_numbered_list(block.items, st, s) if activities else _bullets(block.items, st, s))
         elif block.kind == "table":
             out.append(_table(block, st, s, width))
     return out
+
+
+def _bullets(items: list[str], st: dict[str, ParagraphStyle], s: float) -> Flowable:
+    paragraphs: list[Any] = [
+        ListItem(Paragraph(item, st["li"]), leftIndent=9 * s, value="•") for item in items
+    ]
+    return ListFlowable(
+        paragraphs,
+        bulletType="bullet",
+        bulletColor=MINT,
+        bulletFontSize=7 * s,
+        leftIndent=9 * s,
+        spaceAfter=2 * s,
+    )
+
+
+def _numbered_list(items: list[str], st: dict[str, ParagraphStyle], s: float) -> Flowable:
+    """The activities as 1., 2., 3.: the number in the heading type and colour, level with the text,
+    with space between the items."""
+    style = ParagraphStyle("activity", st["li"], spaceAfter=6 * s)
+    numbered: list[Any] = [ListItem(Paragraph(item, style), leftIndent=18 * s) for item in items]
+    return ListFlowable(
+        numbered,
+        bulletType="1",
+        bulletFormat="%s.",
+        bulletFontName="SG-Bold",
+        bulletFontSize=style.fontSize,
+        bulletColor=AUBERGINE,
+        leftIndent=18 * s,
+        spaceBefore=2 * s,
+        spaceAfter=4 * s,
+    )
 
 
 def _title(text: str, style: ParagraphStyle, width: float) -> Paragraph:

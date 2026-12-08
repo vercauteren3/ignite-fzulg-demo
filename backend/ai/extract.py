@@ -19,7 +19,7 @@ from fzulg_draft.ai.extraction import (
     extract_with_claude,
     load_prompt,
 )
-from fzulg_draft.records.extraction_check import check_extraction
+from fzulg_draft.records.extraction_check import check_extraction, drop_copied_text
 from fzulg_draft.records.extraction_result import (
     RunInfo,
     build_result,
@@ -134,6 +134,7 @@ def extract_enquiry(text: str, now: datetime):
         raise LiveExtractionUnavailableError(
             "Unknown extraction provider. Choose openai or anthropic in the server configuration."
         )
+    extracted = drop_copied_text(extracted)
     report = check_extraction(extracted, text)
     run = RunInfo(
         source=source,

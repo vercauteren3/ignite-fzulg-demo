@@ -200,3 +200,34 @@ def test_claudes_reading_feeds_the_warnings() -> None:
     assert "2 projects" in warnings
     assert "tries to give instructions" in warnings
     assert "full SME test" in warnings  # part_of_group is unknown in the sample
+
+
+def test_a_sentence_copied_into_a_second_field_is_cleared() -> None:
+    from fzulg_draft.records.extraction_check import drop_copied_text  # noqa: PLC0415
+
+    extracted = _extracted()  # the sample answer
+    project = extracted.project
+    approach = project.approach
+    copied = extracted.model_copy(
+        update={"project": project.model_copy(update={"work_plan": approach, "success_criteria": approach})}
+    )
+    result = drop_copied_text(copied).project
+    assert result.approach.value == approach.value
+    assert result.work_plan.value is None and result.work_plan.basis == "not_given"
+    assert result.success_criteria.value is None
+    assert drop_copied_text(extracted) is extracted  # nothing copied: unchanged
+
+
+def test_a_part_of_the_approach_copied_into_the_work_plan_is_cleared() -> None:
+    from fzulg_draft.records.extraction_check import drop_copied_text  # noqa: PLC0415
+
+    extracted = _extracted()
+    project = extracted.project
+    first_words = project.approach.value.split(" on ")[0]  # part of the approach sentence
+    part = project.work_plan.model_copy(
+        update={"value": first_words, "quote": first_words, "basis": "stated"}
+    )
+    result = drop_copied_text(
+        extracted.model_copy(update={"project": project.model_copy(update={"work_plan": part})})
+    )
+    assert result.project.work_plan.value is None

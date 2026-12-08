@@ -301,7 +301,7 @@ def _uncertainty(enquiry: Enquiry, screen: Screen, settings: Settings) -> Sectio
     if partner:
         paragraphs[-1] += " " + partner
     if enquiry.success_criteria:
-        paragraphs.append(t["criteria"].format(criteria=enquiry.success_criteria))
+        paragraphs.append(t["criteria"].format(criteria=company_voice(enquiry.success_criteria)))
     else:
         gaps.append(GAPS["criteria"])
     if screen.criterion("novelty").status is not Status.STRONG:

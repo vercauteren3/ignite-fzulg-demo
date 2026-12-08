@@ -27,15 +27,16 @@ _SUBJECTS: tuple[tuple[str, str], ...] = (
     ("they are ", "The company is "),
     ("we have ", "The company has "),
     ("they have ", "The company has "),
-    ("we will ", "The company will "),
-    ("they will ", "The company will "),
+    ("we will ", "The team will "),
+    ("they will ", "The team will "),
     ("we plan to ", "The company plans to "),
     ("they plan to ", "The company plans to "),
 )
 
 # "They want a sensor …" / "We want to build …" -> "a sensor …" / "to build …".
 _WANT = re.compile(
-    r"^(?:we|they|the company) (?:want|wants|would like|aim|aims|intend|intends) (?=to |a |an |the )",
+    r"^(?:we|they|the company) (?:want|wants|would like|aim|aims|intend|intends"
+    r"|(?:are|is) (?:developing|building|designing|creating)) (?=to |a |an |the )",
     re.IGNORECASE,
 )
 
@@ -47,9 +48,9 @@ def open_question(text: str) -> tuple[str, str] | None:
         return None
     first = sentences[0].rstrip(".")
     match = _UNKNOWN.match(first)
-    if not match:
+    if not match and not first.lower().startswith(_QUESTION_WORDS):
         return None
-    clause = first[match.end() :].lstrip(" ,")
+    clause = first[match.end() :].lstrip(" ,") if match else first  # 'Whether X …' is the question itself
     if not clause.lower().startswith(_QUESTION_WORDS):
         return None
     return clause[0].lower() + clause[1:], " ".join(sentences[1:])
@@ -60,16 +61,38 @@ def company_voice(text: str) -> str:
     return " ".join(_company_sentence(sentence) for sentence in split_sentences(text))
 
 
+_GERUND = ("testing ", "comparing ", "developing ", "building ", "evaluating ", "investigating ")
+
+
 def _company_sentence(sentence: str) -> str:
     lower = sentence.lower()
     for opening, replacement in _SUBJECTS:
         if lower.startswith(opening):
             return replacement + sentence[len(opening) :]
+    if lower.startswith(_GERUND):  # notes such as 'Testing three methods on a test rig.'
+        return "The company is " + sentence[:1].lower() + sentence[1:]
     return sentence
 
 
+_BUSINESS = re.compile(r"^(?:we are|we're|we have|we) ", re.IGNORECASE)
+_THIRD_PERSON = {"we are": "is", "we're": "is", "we have": "has"}
+
+
+def business_clause(text: str) -> str:
+    """'We are a food-processing company' -> 'is a food-processing company'; 'We make X' -> 'makes X'.
+    Text that does not open with 'we' is returned unchanged."""
+    match = _BUSINESS.match(text)
+    if not match:
+        return text
+    opening, rest = match.group(0).strip().lower(), text[match.end() :]
+    if opening in _THIRD_PERSON:
+        return f"{_THIRD_PERSON[opening]} {rest}"
+    verb, _, tail = rest.partition(" ")
+    return f"{verb}s {tail}".strip() if verb.isalpha() and verb.islower() else text
+
+
 def objective(text: str) -> str:
-    """'They want a sensor that …' -> 'a sensor that …'; any other wording unchanged."""
+    """'They want a sensor that …' / 'We are developing a process …' -> 'a sensor that …'; else unchanged."""
     match = _WANT.match(text)
     return text[match.end() :] if match else text
 
@@ -112,8 +135,9 @@ def competing_requirements(question: str) -> tuple[str, str] | None:
 
 # "They are testing three signal-processing methods on a test rig" -> "three signal-processing methods".
 _OBJECT = re.compile(
-    r"\b(?:testing|test|comparing|compare|developing|develop|evaluating|evaluate|trying|try|investigating"
-    r"|investigate)\s+(.+?)(?:\s+(?:on|in|at|with|using|against|for)\b|[.,;]|$)",
+    r"(?:\b(?:testing|comparing|developing|evaluating|trying|investigating)"
+    r"|\b(?:to|we|they|the team|the company) (?:test|compare|develop|evaluate|try|investigate)s?)\s+(.+?)"
+    r"(?:\s+(?:on|in|at|with|using|against|for)\b|[.,;]|$)",
     re.IGNORECASE,
 )
 
@@ -140,12 +164,33 @@ _COMMON_NOUNS = {
 }
 
 
+# 'a university laboratory carrying out moisture analysis' -> '… carries out moisture analysis'.
+_DOING = re.compile(
+    r"^((?:\S+ ){0,5}?\S+) (carrying out|running|performing|conducting|doing) (.+)$", re.IGNORECASE
+)
+_SENTENCE = re.compile(
+    r"^(?:a|an|the) (?:\S+ ){0,4}?"
+    r"(?:runs|carries out|performs|conducts|does|develops|tests|analyses|analyzes)\b",
+    re.IGNORECASE,
+)
+_DOES = {"carrying out": "carries out", "running": "runs", "performing": "performs", "conducting": "conducts",
+         "doing": "does"}  # fmt: skip
+
+
 def contractor_sentence(description: str) -> str | None:
-    """The contractor description as a sentence, when it reads '(a) X that does Y'; else None."""
-    match = _THAT.match(description.strip().rstrip("."))
-    if not match:
+    """The contractor description as a sentence, when it reads '(a) X that does Y' or '(a) X doing Y';
+    else None."""
+    text = description.strip().rstrip(".")
+    match = _THAT.match(text)
+    if not match and _SENTENCE.match(text):  # 'A university lab runs part of X' is already a sentence
+        return f"{text[:1].upper()}{text[1:]}."
+    doing = None if match else _DOING.match(text)
+    if doing:
+        subject, rest = doing.group(1), f"{_DOES[doing.group(2).lower()]} {doing.group(3)}"
+    elif match:
+        subject, rest = match.group(1), match.group(2)
+    else:
         return None
-    subject = match.group(1)
     if not subject.lower().startswith(_ARTICLE) and subject.split()[0].lower() in _COMMON_NOUNS:
         subject = "a " + subject[:1].lower() + subject[1:]
-    return f"{subject[:1].upper()}{subject[1:]} {match.group(2)}."
+    return f"{subject[:1].upper()}{subject[1:]} {rest}."

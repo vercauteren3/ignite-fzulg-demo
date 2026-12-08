@@ -22,6 +22,7 @@ from fzulg_draft.records.result_types import Activity, Draft, Section
 from fzulg_draft.reports.application_draft import GAPS
 from fzulg_draft.reports.phrasing import (
     approach_object,
+    business_clause,
     company_voice,
     competing_requirements,
     contractor_sentence,
@@ -131,7 +132,7 @@ def _summary(draft: Draft, section: Section, record: ExtractionResult | None) ->
     e = draft.enquiry
     city = record.field("company.city").value if record else None
     about = ", ".join([*([str(city)] if city else []), f"{e.employees} employees"])
-    business = e.business_description.strip().rstrip(".")
+    business = business_clause(e.business_description.strip().rstrip("."))
     sentences = [
         f"{e.company_name} ({about}) {business}" if business[:1].islower() else f"{e.company_name} ({about})",
     ]
@@ -139,7 +140,7 @@ def _summary(draft: Draft, section: Section, record: ExtractionResult | None) ->
         sentences.append(business)
     goal = objective(e.problem).strip().rstrip(".")
     sentences.append(f"The aim of the project is {goal[:1].lower()}{goal[1:]}")
-    if e.novelty:
+    if e.novelty and e.novelty.strip() != e.beyond_routine.strip():  # else section 2 already says it
         sentences.append(f"What is new: {e.novelty.strip().rstrip('.')}")
     if e.approach:
         sentences.append(company_voice(e.approach).strip().rstrip("."))
