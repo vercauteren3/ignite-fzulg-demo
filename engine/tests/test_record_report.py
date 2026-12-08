@@ -162,3 +162,37 @@ def test_scan_answers_in_the_report_read_as_words_not_codes() -> None:
     assert "What is the project about?: Research and development (from the enquiry)" in markdown
     assert "Project stage: In progress" in markdown
     assert "research_development" not in markdown
+
+
+def test_an_unused_euro_amount_is_named_in_the_costs_and_the_notes() -> None:
+    # Ostsee: "€190,000 in 2025, and we expect €210,000 in 2026" - the record holds one annual figure.
+    record = _manual(**{"claim.claim_years": "2025, 2026"}).model_copy(
+        update={"unused_numbers": ["€210,000", "30 minutes", "4"]}
+    )
+    report = report_from_record(record, SETTINGS, today=TODAY)
+    line = next(n for n in report.notes if "€210,000" in n)
+    assert "not in this estimate" in line
+    assert "each year's costs" in line
+    assert "30 minutes" not in line  # only euro amounts
+    costs = report.html.split("doc-costs", 1)[1].split("<h2", 1)[0]
+    assert "€210,000" in costs
+
+
+def test_no_unused_amount_note_without_one() -> None:
+    report = report_from_record(_manual(), SETTINGS, today=TODAY)
+    assert not any("not in this estimate" in n for n in report.notes)
+
+
+def test_a_stated_group_gives_a_firm_sme_note_instead_of_the_soft_one() -> None:
+    record = _manual(**{"company.linked_companies": "We belong to a Danish packaging group."})
+    report = report_from_record(record, SETTINGS, today=TODAY)
+    assert any(n.startswith("The client belongs to a group") for n in report.notes)
+    notes_page = report.html.split("doc-notes", 1)[1]
+    assert "The client belongs to a group" in notes_page
+    assert "SME status here uses headcount and revenue only" not in notes_page
+
+
+def test_without_a_group_the_general_sme_check_stays() -> None:
+    report = report_from_record(_manual(), SETTINGS, today=TODAY)
+    assert not any(n.startswith("The client belongs to a group") for n in report.notes)
+    assert "SME status here uses headcount and revenue only" in report.html

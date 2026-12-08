@@ -30,7 +30,7 @@ from fzulg_draft.records.field_guide import show_choice
 from fzulg_draft.records.result_types import VERDICT_LABELS, Draft
 from fzulg_draft.reports.application_draft import build_draft
 from fzulg_draft.reports.export import Block, Bullets, Heading, Paragraph, blocks_markdown, draft_blocks
-from fzulg_draft.reports.report_document import document_html
+from fzulg_draft.reports.report_document import document_html, group_note, unused_amount_note
 from fzulg_draft.rules.rules_loader import Settings, load_settings
 from fzulg_draft.rules.tax_credit import format_eur
 
@@ -154,6 +154,9 @@ def report_from_record(
     for field in record.fields:  # Other answers the rules do not read: still shown, still flagged
         if field.choice_other and field.field not in (SOURCE[n] for n in YES_NO):
             notes += (f"{field.label}: “{field.value}” (typed by the analyst under Other).",)
+    for note in (group_note(record, sme=draft.costs.sme), unused_amount_note(record, len(draft.costs.years))):
+        if note:
+            notes += (note,)
     blocks = draft_blocks(draft, more=_origin(record, notes), footer=_footer(record, settings))
     return RecordReport(record, draft, notes, blocks)
 

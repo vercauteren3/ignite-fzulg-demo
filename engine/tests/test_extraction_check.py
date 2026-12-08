@@ -10,7 +10,7 @@ from typing import Any
 import pytest
 
 from fzulg_draft.ai.extraction import ExtractedEnquiry
-from fzulg_draft.records.extraction_check import Status, check_extraction, find_numbers
+from fzulg_draft.records.extraction_check import Status, check_extraction, find_numbers, unused_euro_amounts
 from fzulg_draft.samples import load_sample_text
 
 FIXTURE = Path(__file__).parent / "fixtures" / "musterfeld_extracted.json"
@@ -231,3 +231,7 @@ def test_a_part_of_the_approach_copied_into_the_work_plan_is_cleared() -> None:
         extracted.model_copy(update={"project": project.model_copy(update={"work_plan": part})})
     )
     assert result.project.work_plan.value is None
+
+
+def test_euro_amounts_are_picked_from_the_unused_numbers() -> None:
+    assert unused_euro_amounts(["€210,000", "30 minutes", "4", "EUR 5,000"]) == ("€210,000", "EUR 5,000")

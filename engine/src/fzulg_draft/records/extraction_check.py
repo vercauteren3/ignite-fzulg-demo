@@ -13,7 +13,7 @@ missed). The result per field is ok, inferred (confirm), check (something does n
 from __future__ import annotations
 
 import re
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
 from enum import StrEnum
@@ -197,7 +197,11 @@ def understanding_warnings(u: Understanding) -> tuple[str, ...]:
         warnings.append("The enquiry contains text that tries to give instructions; it was ignored.")
     if u.project_count != 1:
         warnings.append(f"The enquiry describes {u.project_count} projects; the form takes one at a time.")
-    if u.part_of_group != "no":
+    if u.part_of_group == "yes":
+        warnings.append(
+            "The client belongs to a group: the full SME test with group figures decides the rate."
+        )
+    elif u.part_of_group != "no":
         warnings.append("Group membership is not ruled out: check the full SME test (linked companies).")
     return tuple(warnings)
 
@@ -332,6 +336,12 @@ def _unused_numbers(e: ExtractedEnquiry, enquiry_text: str) -> tuple[str, ...]:
         for n in find_numbers(enquiry_text)
         if (n.month not in months if n.kind == "month" else n.value not in used)
     )
+
+
+def unused_euro_amounts(unused: Sequence[str]) -> tuple[str, ...]:
+    """The euro amounts among the unused numbers, as written: a cost the estimate may have missed, such as a
+    second year's personnel costs."""
+    return tuple(text for text in unused if any(n.kind == "eur" for n in find_numbers(text)))
 
 
 # The same client sentence in two project fields: (field that keeps it, field that loses it). A work plan or

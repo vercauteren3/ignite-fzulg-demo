@@ -22,7 +22,9 @@ def build_checklist(enquiry: Enquiry, costs: CostEstimate, settings: Settings) -
     notes, rules = settings.notes, settings.rules
 
     def item(key: str, source: str, group: str = "numbers", **values: str) -> ChecklistItem:
-        return ChecklistItem(text=notes[key].format(**values), source=settings.sources[source], group=group)
+        return ChecklistItem(
+            text=notes[key].format(**values), source=settings.sources[source], group=group, key=key
+        )
 
     items = [item("indicative", "brief", group="info")]
     if enquiry.taxable_in_germany is YesNoUnknown.UNKNOWN:

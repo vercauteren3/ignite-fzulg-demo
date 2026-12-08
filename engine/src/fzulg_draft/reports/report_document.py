@@ -17,6 +17,7 @@ import re
 from collections.abc import Iterable, Sequence
 from html import escape as _escape
 
+from fzulg_draft.records.extraction_check import unused_euro_amounts
 from fzulg_draft.records.extraction_result import ExtractionResult
 from fzulg_draft.records.result_types import Activity, Draft, Section
 from fzulg_draft.reports.application_draft import GAPS
@@ -115,7 +116,7 @@ def _section(draft: Draft, section: Section, record: ExtractionResult | None) ->
     elif section.key == "activities":
         parts += _work_packages(draft)
     elif section.key == "costs":
-        parts += _costs(draft, section)
+        parts += _costs(draft, section, record)
     elif (
         section.key == "uncertainty" and section.paragraphs
     ):  # the open question stands out: the BSFZ judges it
@@ -247,7 +248,7 @@ def _definite(thing: str) -> str:
     return f"the {thing}"
 
 
-def _costs(draft: Draft, section: Section) -> list[str]:
+def _costs(draft: Draft, section: Section, record: ExtractionResult | None = None) -> list[str]:
     if draft.held:
         return [f"<p>{escape(text)}</p>" for text in section.paragraphs]
     costs, enquiry, rules = draft.costs, draft.enquiry, draft.rules
@@ -293,10 +294,40 @@ def _costs(draft: Draft, section: Section) -> list[str]:
         "certifies the project, and the tax office sets the credit."
     )
     del enquiry
-    return [
+    parts = [
         '<table class="doc-costs">' + "".join(rows) + "</table>",
         f'<p class="doc-basis">{escape(basis)}</p>',
     ]
+    missed = unused_amount_note(record, len(costs.years)) if record else None
+    if missed:
+        parts.append(f'<p class="doc-key">{escape(missed)}</p>')
+    return parts
+
+
+def unused_amount_note(record: ExtractionResult, claim_years: int) -> str | None:
+    """A euro amount in the enquiry that no cost field took (e.g. a second year's personnel costs): the
+    estimate uses one annual figure, so the total may be wrong until each year's costs are entered."""
+    amounts = unused_euro_amounts(record.unused_numbers)
+    if not amounts:
+        return None
+    named = " and ".join(dict.fromkeys(amounts))
+    which = "possibly costs for another claim year" if claim_years > 1 else "possibly a cost"
+    return (
+        f"The enquiry also names {named} ({which}). It is not in this estimate: check it with the client and "
+        "enter each year's costs before quoting a total."
+    )
+
+
+def group_note(record: ExtractionResult, *, sme: bool) -> str | None:
+    """The client says it belongs to a group: the SME test then counts the group's figures."""
+    stated = record.field_or_missing("company.linked_companies").value
+    if not stated:
+        return None
+    rate = " The 35% SME rate may not apply." if sme else ""
+    return (
+        f"The client belongs to a group (“{_sentence(str(stated)).rstrip('.')}”): the full SME test with the "
+        f"group's staff, revenue and balance sheet decides the rate.{rate}"
+    )
 
 
 def _size_reason(draft: Draft) -> str:
@@ -343,10 +374,13 @@ def _notes(draft: Draft, record: ExtractionResult | None, record_notes: Sequence
         for g in s.gaps
         if g not in covered_gaps
     ] + [escape(q) for q in _new_questions(draft.questions, asked)]
+    in_group = bool(record and group_note(record, sme=draft.costs.sme))
     estimate = [
         escape(c.text)
         for c in draft.checklist
-        if c.group != "info" and not c.text.startswith(("Confirm that the company is liable", "As entered"))
+        if c.group != "info"
+        and not c.text.startswith(("Confirm that the company is liable", "As entered"))
+        and not (in_group and c.key == "sme_full_test")  # the firm group note replaces the general check
     ]
     estimate = list(dict.fromkeys(estimate + [escape(n) for n in record_notes]))
 

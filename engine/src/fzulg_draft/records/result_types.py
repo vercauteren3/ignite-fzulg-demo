@@ -133,6 +133,7 @@ class ChecklistItem:
     text: str
     source: str  # display text from [sources] in rules_2026.toml, e.g. the Ignite FZulG page URL
     group: str = "numbers"  # must: needed before submitting; numbers: check the figures; info: not a check
+    key: str = ""  # the note's key in [notes] of rules_2026.toml
 
 
 @dataclass(frozen=True)
