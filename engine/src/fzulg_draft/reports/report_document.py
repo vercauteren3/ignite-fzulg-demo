@@ -318,10 +318,14 @@ def unused_amount_note(record: ExtractionResult, claim_years: int) -> str | None
     )
 
 
+# An answer that says there is no group ("None", "No", "n/a", "Not part of a group ...").
+_NO_GROUP = re.compile(r"^(?:none|no|n/?a|-+|not (?:part of |in )?(?:a |any )?group)(?!\w)", re.IGNORECASE)
+
+
 def group_note(record: ExtractionResult, *, sme: bool) -> str | None:
     """The client says it belongs to a group: the SME test then counts the group's figures."""
     stated = record.field_or_missing("company.linked_companies").value
-    if not stated:
+    if not stated or _NO_GROUP.match(str(stated).strip()):
         return None
     rate = " The 35% SME rate may not apply." if sme else ""
     return (

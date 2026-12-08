@@ -196,3 +196,13 @@ def test_without_a_group_the_general_sme_check_stays() -> None:
     report = report_from_record(_manual(), SETTINGS, today=TODAY)
     assert not any(n.startswith("The client belongs to a group") for n in report.notes)
     assert "SME status here uses headcount and revenue only" in report.html
+
+
+@pytest.mark.parametrize(
+    "answer",
+    ["None", "none", "No", "n/a", "Not part of a group", "not part of a group, family owns it directly", "-"],
+)
+def test_a_no_group_answer_gives_no_group_note(answer: str) -> None:
+    report = report_from_record(_manual(**{"company.linked_companies": answer}), SETTINGS, today=TODAY)
+    assert not any(n.startswith("The client belongs to a group") for n in report.notes)
+    assert "SME status here uses headcount and revenue only" in report.html
