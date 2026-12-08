@@ -59,7 +59,9 @@ class WordingTests(unittest.TestCase):
         self.assertIn('€83,300 CHECK', result['html'])
         self.assertIn('€83,300 CHECK', result['markdown'])
         self.assertEqual(result['amount'], 83300)
-        self.assertIn('Testing three formulations', result['html'])
+        self.assertIn('<li>Compare the formulations.</li>', result['html'])
+        self.assertNotIn('AI-assisted', result['html'])
+        self.assertNotIn('AI-assisted', result['markdown'])
 
     def test_unexpected_report_shape_is_rejected(self):
         with self.assertRaises(ValueError):

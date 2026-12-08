@@ -95,13 +95,10 @@ def apply_wording(view, wording, record=None):
     title = f'{company} — {wording.title}' if company else wording.title
     before = re.sub(r'<h1>.*?</h1>', lambda _: '<h1>' + e(title) + '</h1>', before, count=1, flags=re.S)
     before = re.sub(r'<td><strong>[^<]*</strong><br>R&amp;D team</td>', '', before, count=1)
-    rows = ''.join('<tr><td>' + str(i) + '</td><td>' + e(a.text) + '</td><td>' +
-                   e(a.evidence) + '</td></tr>' for i, a in enumerate(wording.activities, 1))
+    activities_html = ''.join('<li>' + e(a.text) + '</li>' for a in wording.activities)
     narrative = ('<h2>1 Project summary</h2><p>' + e(wording.summary) + '</p>'
                  '<h2>2 Technical uncertainty</h2><p class="doc-key">' + e(wording.uncertainty) + '</p>'
-                 '<h2>3 Qualifying R&amp;D activities</h2><table class="doc-wp"><tr><th>No.</th>'
-                 '<th>Activity described</th><th>Evidence in the reviewed record</th></tr>' + rows + '</table>'
-                 '<p class="doc-basis">AI-assisted wording: the consultant must check the narrative against the enquiry.</p>')
+                 '<h2>3 Qualifying R&amp;D activities</h2><ul>' + activities_html + '</ul>')
     result = dict(view)
     result['title'] = title
     result['html'] = before + narrative + marker4 + rest
@@ -110,8 +107,8 @@ def apply_wording(view, wording, record=None):
     split = re.search(r'^## Estimated eligible costs', markdown, re.M)
     if not split:
         raise ValueError('Unexpected Markdown report format')
-    activities = '\n'.join('- ' + a.text + ' (Evidence: ' + a.evidence + ')' for a in wording.activities)
-    result['markdown'] = ('# ' + title + '\n\nAI-assisted first draft; consultant review required.\n\n'
+    activities = '\n'.join('- ' + a.text for a in wording.activities)
+    result['markdown'] = ('# ' + title + '\n\n'
                           '## Project title and summary\n\n' + wording.summary +
                           '\n\n## Statement of technical uncertainty\n\n' + wording.uncertainty +
                           '\n\n## Qualifying R&D activities\n\n' + activities + '\n\n' + markdown[split.start():])
@@ -122,19 +119,28 @@ def safe_fallback(view, record):
     """Use the reviewed approach verbatim instead of speculative work packages."""
     approach = reviewed_fields(record).get('project.approach', '')
     text = html.escape(approach or 'Consultant to add the activities described by the client.')
-    table = ('<table class="doc-wp"><tr><th>No.</th><th>Activity described in the reviewed record</th>'
-             '<th>Source</th></tr><tr><td>1</td><td>' + text + '</td><td>Project approach</td></tr></table>')
+    activities = '<ul><li>' + text + '</li></ul>'
     result = dict(view)
     company = next((str(f.value) for f in record.fields if f.field == 'company.company_name' and f.value), '')
     if company and view.get('title'):
         result['title'] = company + ' — ' + view['title']
-    result['html'], count = re.subn(r'<table class="doc-wp">.*?</table>', lambda _: table,
+    result['html'], count = re.subn(r'<table class="doc-wp">.*?</table>', lambda _: activities,
                                     view['html'], count=1, flags=re.S)
     if not count:
         raise ValueError('Unexpected report format')
     result['html'] = re.sub(r'<td><strong>[^<]*</strong><br>R&amp;D team</td>', '', result['html'], count=1)
+    result['html'] = re.sub(r'<p class="doc-basis">Total effort:.*?</p>', '', result['html'], count=1, flags=re.S)
     if result.get('title') != view.get('title'):
         result['html'] = re.sub(r'<h1>.*?</h1>', lambda _: '<h1>' + html.escape(result['title']) + '</h1>', result['html'], count=1, flags=re.S)
+    fields = reviewed_fields(record)
+    business, problem = fields.get('company.business_description', ''), fields.get('project.problem', '')
+    if company and business and problem:
+        summary = (company + ' ' + business if business[:1].islower() else business).rstrip('. ')
+        summary += '. ' + problem.strip()
+        start, first, rest = result['html'].partition('<h2>1 Project summary</h2>')
+        _, second, remaining = rest.partition('<h2>2 Technical uncertainty</h2>')
+        if first and second:
+            result['html'] = start + first + '<p>' + html.escape(summary) + '</p>' + second + remaining
     markdown, count = re.subn(r'(?ms)^## Qualifying R&D activities\n.*?(?=^## Estimated eligible costs)',
                               lambda _: '## Qualifying R&D activities\n\n' +
                               (approach or 'Consultant to add the activities described by the client.') + '\n\n',

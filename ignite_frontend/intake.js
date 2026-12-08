@@ -544,21 +544,21 @@ async function finishIntake() {
   if (!draft) return;
   if (intake.editing) {
     const changed = Object.keys(flat).some(k => String(flat[k] ?? '') !== String(intake.editing[k] ?? ''));
-    Object.assign(intake.editing, flat, {record, claudeRecord: intake.previous, extractionQA: intake.extractionQA, enquiryText: record.enquiry_text || '', html: draft.html, amount: draft.amount, stale: false, fallback: draft.fallback});
+    Object.assign(intake.editing, flat, {record, claudeRecord: intake.previous, extractionQA: intake.extractionQA, enquiryText: record.enquiry_text || '', html: draft.html, amount: draft.amount, qualityNotes: draft.qualityNotes, stale: false, fallback: draft.fallback});
     save(); current = intake.editing; showReport(); return;
   }
   const r = {id: crypto.randomUUID(), ...flat, record, claudeRecord: intake.previous, extractionQA: intake.extractionQA, enquiryText: record.enquiry_text || '',
-    status: 'New', date: new Date().toISOString().slice(0, 10), html: draft.html, amount: draft.amount, fallback: draft.fallback};
+    status: 'New', date: new Date().toISOString().slice(0, 10), html: draft.html, amount: draft.amount, qualityNotes: draft.qualityNotes, fallback: draft.fallback};
   reports.unshift(r); save(); current = r; showReport();
 }
 
 async function reportFromEngine(record, flat) {
   let res;
   try { res = await fetch('/api/report', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({record_id: record.provenance.record_id, analyst: record.provenance.analyst || null})}); }
-  catch (_) { const draft = buildReport(flat); draft.html = '<p><strong>Fallback draft: report service unavailable.</strong></p>' + draft.html; draft.fallback = true; return draft; }
+  catch (_) { const draft = buildReport(flat); draft.qualityNotes = ['The report service is unavailable. Check the draft against the enquiry.']; draft.fallback = true; return draft; }
   let data; try { data = await res.json(); } catch (_) { alert('The report service returned an invalid response.'); return null; }
   if (!res.ok) { alert(res.status === 409 ? 'A newer version exists. Reload the latest version before continuing.' : Object.values(data.errors || {error:data.error || 'Report could not be created.'}).join('\n')); return null; }
-  return {html:data.html, amount:data.held ? null : data.amount, fallback:false, held:!!data.held};
+  return {html:data.html, amount:data.held ? null : data.amount, qualityNotes:data.quality_notes || [], fallback:false, held:!!data.held};
 }
 
 // "Review information" on a saved report: reopen its record (or an older report's flat values) for review.
@@ -691,9 +691,7 @@ function review() {
   app.innerHTML='<div class="crumb"><button class="link" onclick="backFromReview()">‹ Back to enquiry</button></div>'+steps(2)+'<h1>Review information</h1><p class="muted">Check the information from the enquiry and correct anything that is wrong.</p>'+['previous','scheme','general'].filter(k=>intake.errors[k]).map(k=>'<p class="field-error" role="alert">'+esc(intake.errors[k])+'</p>').join('')+(enquiryWarnings.length?'<div class="enquiry-check" role="status"><strong>Check the original enquiry</strong><ul>'+enquiryWarnings.map(w=>'<li>'+esc(w.replace(/^Unclear in the enquiry:\s*/, ''))+'</li>').join('')+'</ul></div>':'')+(checks?'<div class="confirm-all"><p class="review-attention">'+checks+' '+(checks===1?'answer needs':'answers need')+' an extra check.</p><button class="outline" type="button" onclick="confirmAllAnswers()">Confirm all checked answers</button></div>':'')+((record.enquiry_text || intake.enquiryText)?'<details class="panel original-enquiry"><summary>View original enquiry</summary><p style="white-space:pre-wrap">'+esc(record.enquiry_text || intake.enquiryText)+'</p></details>':'')+'<section class="panel review-values"><h2>Application</h2><div class="grid">'+countrySchemeInputs()+'</div></section>'+(sections || '<p class="notice">No information has been entered yet. Go back to the enquiry to add details.</p>')+'<div class="actions"><button class="outline" onclick="backFromReview()">Back</button><button class="outline" onclick="saveChecklist()">Save changes</button><button class="outline" onclick="downloadRecord()">Download JSON</button><button class="primary" onclick="finishIntake()">'+(intake.editing?'Save information':'Create report')+'</button></div>';
 }
 
-function reportOpenItems(report) {
-  const record=report.record; if(!record || !record.application) return '';
-  const open=new Set(record.application_open || []), items=record.application.filter(r=>open.has(r.requirement));
-  return '<details class="panel open-items"><summary>Still to ask the client ('+items.length+')</summary>'+(items.length?'<ul>'+items.map(r=>'<li>'+esc(r.label)+'</li>').join('')+'</ul>':'<p class="notice">No open items.</p>')+'</details>';
+function reportQualityNotes(report) {
+  const notes = report.qualityNotes || [];
+  return notes.length ? '<div class="panel"><div class="label">Check the draft</div><ul>' + notes.map(n => '<li>' + esc(n) + '</li>').join('') + '</ul></div>' : '';
 }
-async function openChecklistRule(id) { if(editing) finishEditing(); await editInfo(); const row=document.getElementById('rule-'+id); if(row) { row.open=true; row.scrollIntoView({behavior:'smooth',block:'center'}); } }

@@ -1,7 +1,6 @@
 """Separate preview server adding live enquiry extraction without changing the owned server."""
 import json
 import os
-import html
 import sys
 from datetime import UTC, datetime
 from http.server import ThreadingHTTPServer
@@ -12,6 +11,7 @@ from fzulg_draft.records.intake import IntakeError
 from ai.extract import LiveExtractionUnavailable, extract_enquiry
 from ai.report_writer import apply_wording, generate_wording, reviewed_fields, safe_fallback
 from ai.review import review_and_revise, review_report
+from report_presentation import present_report
 
 
 class Handler(server.Handler):
@@ -24,7 +24,7 @@ class Handler(server.Handler):
         super().do_GET()
 
     def do_POST(self):
-        if self.path == '/api/report' and os.environ.get('IGNITE_EXTRACTION_PROVIDER', '').lower() == 'openai':
+        if self.path == '/api/report':
             return self.report_with_wording()
         if self.path != '/api/intake/extract':
             return super().do_POST()
@@ -61,23 +61,20 @@ class Handler(server.Handler):
                     server.STORE.add_record(record)
             view = server.report_view(record, today=now.date().isoformat(), override_hold=bool(data.get('override_hold')))
             wording_status = 'not used: report held for review'
-            if not view['held']:
+            quality_notes = []
+            if not view['held'] and os.environ.get('IGNITE_EXTRACTION_PROVIDER', '').lower() == 'openai':
                 try:
                     wording, qa = review_and_revise(lambda feedback, previous: generate_wording(record, feedback, previous),
                                                      lambda draft: review_report(reviewed_fields(record), draft))
                     view = apply_wording(view, wording, record)
                     if qa is None:
                         wording_status = 'AI narrative review unavailable; consultant review required'
-                        warning = 'The independent AI report check was unavailable. Check every statement against the enquiry.'
+                        quality_notes = ['The report check could not be completed. Check the draft against the enquiry.']
                     elif qa.issues:
                         wording_status = 'AI report check found issues; consultant review required'
-                        warning = 'Independent report check: ' + '; '.join(f'{x.field}: {x.detail}' for x in qa.issues)
+                        quality_notes = [f'{x.field}: {x.detail}' for x in qa.issues]
                     else:
                         wording_status = 'AI-assisted narrative checked; consultant review required'
-                        warning = ''
-                    if warning:
-                        view['html'] = '<p class="doc-key">' + html.escape(warning) + '</p>' + view['html']
-                        view['markdown'] = '**' + warning + '**\n\n' + view['markdown']
                 except Exception as exc:
                     # Preserve a usable deterministic report, and make the fallback visible.
                     print(f'Report wording failed: {type(exc).__name__}', file=sys.stderr, flush=True)
@@ -97,13 +94,16 @@ class Handler(server.Handler):
                         view = safe_fallback(view, record)
                     except ValueError:
                         pass  # The warning remains visible even if the engine format has changed.
-                    note = '<p class="doc-basis">AI wording unavailable. Review template activities against the enquiry before use.</p>'
-                    view['html'] = note + view['html']
-                    view['markdown'] = '**AI wording unavailable. Review template activities against the enquiry before use.**\n\n' + view['markdown']
+                    quality_notes = ['The full report text could not be prepared. Review the draft against the enquiry.']
+            elif not view['held']:
+                # The deterministic draft should cite only the client's stated activities.
+                view = safe_fallback(view, record)
+                wording_status = 'template draft'
+            view = present_report(view, record)
             report = server.STORE.add_report(record.provenance.record_id, markdown=view['markdown'], html=view['html'],
                                              amount_eur=view['amount_eur'], analyst=data.get('analyst'), created_at=now)
             self.send_json(200, view | {'report_id': report.report_id, 'case_id': report.case_id,
-                                       'wording_status': wording_status})
+                                       'wording_status': wording_status, 'quality_notes': quality_notes})
         except (IntakeError, server.ReportError) as exc:
             self.send_json(400, {'errors': exc.errors})
         except server.StoreConflictError as exc:
