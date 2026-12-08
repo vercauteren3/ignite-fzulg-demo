@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FZulG draft assistant</title>
+<meta name="claude:search" content="A working tool for German R&amp;D tax credit (Forschungszulage) enquiries. Fill in a client enquiry form, and it screens the project for R&amp;D, drafts the BSFZ application from the client's own words, and calculates the indicative tax credit, with Word and Markdown downloads. Plain white form and review page, like an internal consultancy tool.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<style>
+/* Same look as the local web app (style.css is copied from it); only the browser-version extras live here. */
+.status { display: flex; align-items: center; gap: 12px; border: 1px solid var(--line); border-radius: 8px; padding: 14px 18px; margin-bottom: 20px; }
+.status.ready { display: none; }
+.status.failed { border-color: var(--bad-fg); color: var(--bad-fg); }
+.spinner { width: 18px; height: 18px; border: 3px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.9s linear infinite; flex: none; }
+.status.failed .spinner { display: none; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
+.site-nav button { background: none; border: 0; padding: 0; font: inherit; font-weight: 500; color: var(--accent); cursor: pointer; }
+.site-nav button[aria-current="page"] { color: var(--text); font-weight: 700; }
+.site-nav button:disabled { color: var(--muted); cursor: default; }
+.about { font-size: 0.9rem; color: var(--muted); max-width: 70ch; }
+.button:disabled { opacity: 0.55; cursor: default; }
+.toast { min-height: 1.5em; color: var(--muted); font-size: 0.9rem; margin: 6px 0 0; }
+[hidden] { display: none !important; }
+input[type="text"], input[type="month"], select, textarea { font-size: 16px; }
+.button { min-height: 40px; }
+</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap site-header-inner">
+    <span class="brand">FZulG draft assistant</span>
+    <nav class="site-nav" aria-label="Main">
+      <button type="button" id="nav-form" aria-current="page">Enquiry</button>
+      <button type="button" id="nav-review" disabled>Draft</button>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <div class="status" id="status" role="status"><span class="spinner"></span><span id="status-text">Loading Python in your browser (about 15 MB, the first time only)…</span></div>
+
+  <section id="view-form">
+    <div class="page-head">
+      <h1>New enquiry</h1>
+      <div class="actions">
+        <button type="button" class="button" data-sample="musterfeld" disabled>Load sample enquiry</button>
+        <button type="button" class="button" data-sample="website" disabled>Load routine example</button>
+        <button type="button" class="button" id="clear" disabled>Clear</button>
+      </div>
+    </div>
+    <p class="lead">Enter the client's enquiry in their own words. The tool screens it for R&amp;D, drafts the BSFZ application from those words and calculates the indicative credit. Amounts can be typed as written, e.g. 280.000 € or 280,000.</p>
+    <p class="about">This page runs the project's own Python code (the <code>fzulg_draft</code> package) inside your browser with Pyodide. What you type stays in this browser. No AI is used: rules and templates only.</p>
+    <p class="notice" id="loaded" hidden></p>
+    <div class="error-summary" id="errors" role="alert" tabindex="-1" hidden></div>
+    <form class="enquiry-form" id="form" novalidate>
+      <div id="groups"></div>
+      <fieldset id="claim_years">
+        <legend>Claim</legend>
+        <p class="hint" id="claim_years-hint"></p>
+        <div class="checkboxes" id="years"></div>
+        <p class="field-error" id="claim_years-error" hidden></p>
+      </fieldset>
+      <div class="form-actions">
+        <button type="submit" class="button primary" id="submit" disabled>Screen and draft</button>
+      </div>
+    </form>
+  </section>
+
+  <article class="review" id="view-review" hidden></article>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <p><span id="rules-label">Simplified 2026 rules from the challenge brief</span>. The BSFZ decides whether a project is R&amp;D; the tax office sets the amount.</p>
+    <p>No AI was used: rules and templates only.</p>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.js"></script>
+<script>
+{
+  const PYODIDE_URL = "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/";
+  const STORE_KEY = "fzulg-draft:values";
+  const $ = (id) => document.getElementById(id);
+  let api = null, spec = null, last = null;  // last = {values, override, result}
+
+  // Build DOM nodes from text only: nothing from the draft is ever parsed as HTML.
+  function h(tag, attrs, ...children) {
+    const node = document.createElement(tag);
+    for (const [key, value] of Object.entries(attrs || {})) {
+      if (value === false || value == null) continue;
+      if (key === "class") node.className = value;
+      else if (key.startsWith("on")) node.addEventListener(key.slice(2), value);
+      else node.setAttribute(key, value === true ? "" : value);
+    }
+    for (const child of children.flat()) {
+      if (child == null || child === false) continue;
+      node.append(child instanceof Node ? child : document.createTextNode(String(child)));
+    }
+    return node;
+  }
+
+  function today() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  }
+
+  function setStatus(text, failed) {
+    $("status-text").textContent = text;
+    $("status").classList.toggle("failed", !!failed);
+  }
+
+  async function start() {
+    const pyodide = await loadPyodide({ indexURL: PYODIDE_URL });
+    setStatus("Loading the libraries (pydantic, lxml)…");
+    await pyodide.loadPackage(["pydantic", "lxml", "typing-extensions"]);
+    setStatus("Loading the rules and the draft builder…");
+    const bundle = await (await fetch("bundle.json")).json();
+    for (const file of bundle.files) {
+      const path = "/app/" + file.path;
+      pyodide.FS.mkdirTree(path.slice(0, path.lastIndexOf("/")));
+      const data = file.text ?? Uint8Array.from(atob(file.base64), (c) => c.charCodeAt(0));
+      pyodide.FS.writeFile(path, data);
+    }
+    pyodide.runPython("import sys; sys.path[:0] = ['/app/src', '/app/lib']\nfrom fzulg_draft import browser_api");
+    api = pyodide.globals.get("browser_api");
+    spec = JSON.parse(api.form_spec(today()));
+    $("rules-label").textContent = spec.rules_label;
+    drawForm();
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(STORE_KEY) || "{}"); } catch { saved = {}; }
+    fillForm(saved);
+    document.querySelectorAll("button[disabled]:not(#nav-review)").forEach((b) => (b.disabled = false));
+    $("status").classList.add("ready");
+  }
+
+  function drawForm() {
+    const groups = $("groups");
+    groups.replaceChildren();
+    for (const group of spec.groups) {
+      const fields = group.fields.map((f) => {
+        const common = { id: f.name, name: f.name, "aria-describedby": `${f.name}-hint ${f.name}-error` };
+        let input;
+        if (f.kind === "textarea") input = h("textarea", { ...common, rows: f.rows });
+        else if (f.kind === "select") input = h("select", common, f.options.map(([v, label]) => h("option", { value: v }, label)));
+        else if (f.kind === "month") input = h("input", { ...common, type: "month", placeholder: "2025-03" });
+        else input = h("input", { ...common, type: "text", autocomplete: "off", inputmode: f.inputmode || false, class: f.inputmode ? "short" : false });
+        return h("div", { class: "field", id: `${f.name}-field` },
+          h("label", { for: f.name }, f.label),
+          h("p", { class: "hint", id: `${f.name}-hint` }, f.hint),
+          input,
+          h("p", { class: "field-error", id: `${f.name}-error`, hidden: true }));
+      });
+      groups.append(h("fieldset", {}, h("legend", {}, group.title), fields));
+    }
+    $("claim_years-hint").textContent = `Tick each year to claim. The Forschungszulage can go back up to ${spec.max_years_back} years; the same yearly costs are used for every year ticked.`;
+    $("years").replaceChildren(...spec.claim_years.map((y) =>
+      h("label", { class: "checkbox" }, h("input", { type: "checkbox", name: "claim_years", value: String(y) }), ` ${y}`)));
+  }
+
+  function fillForm(values) {
+    for (const group of spec.groups) {
+      for (const f of group.fields) $(f.name).value = values[f.name] ?? f.default;
+    }
+    const ticked = new Set(values.claim_years || []);
+    document.querySelectorAll('input[name="claim_years"]').forEach((box) => (box.checked = ticked.has(box.value)));
+    showErrors({});
+  }
+
+  function readForm() {
+    const values = {};
+    for (const group of spec.groups) for (const f of group.fields) values[f.name] = $(f.name).value;
+    values.claim_years = [...document.querySelectorAll('input[name="claim_years"]:checked')].map((b) => b.value);
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(values)); } catch { /* storage may be off */ }
+    return values;
+  }
+
+  function showErrors(errors) {
+    const known = spec.labels;
+    for (const name of Object.keys(known)) {
+      const message = errors[name] || "";
+      const box = $(`${name}-error`), wrap = name === "claim_years" ? $("claim_years") : $(`${name}-field`);
+      if (box) { box.textContent = message; box.hidden = !message; }
+      if (wrap) wrap.classList.toggle("has-error", !!message);
+      const input = name === "claim_years" ? null : $(name);
+      if (input) input.toggleAttribute("aria-invalid", !!message);
+    }
+    const summary = $("errors");
+    const top = Object.entries(errors).filter(([k]) => !(k in known)).map(([, m]) => m);
+    const fields = Object.entries(errors).filter(([k]) => k in known);
+    summary.hidden = !top.length && !fields.length;
+    summary.replaceChildren(
+      h("h2", {}, "Please check the form"),
+      top.map((m) => h("p", {}, m)),
+      fields.length ? h("ul", {}, fields.map(([k, m]) => h("li", {}, h("a", { href: `#${k}` }, known[k]), `: ${m}`))) : null,
+      h("p", {}, "Everything you typed is kept."));
+    if (!summary.hidden) summary.focus();
+  }
+
+  function run(values, override) {
+    const result = JSON.parse(api.draft.callKwargs(JSON.stringify(values), today(), { override }));
+    if (!result.ok) { showView("form"); showErrors(result.errors); return; }
+    last = { values, override, result };
+    showErrors({});
+    drawReview(result);
+    $("nav-review").disabled = false;
+    showView("review");
+  }
+
+  function showView(name) {
+    $("view-form").hidden = name !== "form";
+    $("view-review").hidden = name !== "review";
+    $("nav-form").toggleAttribute("aria-current", name === "form");
+    $("nav-review").toggleAttribute("aria-current", name === "review");
+    window.scrollTo(0, 0);
+  }
+
+  async function save(kind) {
+    const note = $("toast");
+    const downloads = window.claude ? await window.claude.use("downloads") : null;
+    const base = last.result.filename;
+    try {
+      if (kind === "md") {
+        if (!downloads) { await navigator.clipboard.writeText(last.result.markdown); note.textContent = "Markdown copied to the clipboard."; return; }
+        await downloads.save({ filename: `${base}.md`, data: last.result.markdown });
+      } else {
+        const b64 = api.word.callKwargs(JSON.stringify(last.values), today(), { override: last.override });
+        await downloads.save({ filename: `${base}.docx`, data: Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)) });
+      }
+      note.textContent = "Saved.";
+    } catch (error) {
+      note.textContent = error && error.code === "declined" ? "Download cancelled." : "This view cannot save files; use Copy Markdown instead.";
+    }
+  }
+
+  function drawReview(result) {
+    const v = result.view;
+    const actions = [
+      h("button", { type: "button", class: "button primary", "data-save": "docx" }, "Download Word"),
+      h("button", { type: "button", class: "button", "data-save": "md" }, "Download Markdown"),
+      h("button", { type: "button", class: "button", onclick: () => navigator.clipboard.writeText(result.markdown).then(() => ($("toast").textContent = "Markdown copied to the clipboard."), () => ($("toast").textContent = "Copy was blocked by the browser.")) }, "Copy Markdown"),
+      v.held ? h("button", { type: "button", class: "button", onclick: () => run(last.values, true) }, "Draft anyway") : null,
+      v.overridden ? h("button", { type: "button", class: "button", onclick: () => run(last.values, false) }, "Back to screen result") : null,
+      h("button", { type: "button", class: "button", onclick: () => showView("form") }, "Edit enquiry"),
+    ];
+    const sections = v.sections.map((s) => h("section", { class: "draft-section", id: `section-${s.key}` },
+      h("div", { class: "draft-main" },
+        h("h2", {}, s.title),
+        h("p", { class: "confidence" }, h("span", { class: `chip tone-${s.tone}` }, s.rating), ` ${s.rating_reason}`),
+        s.paragraphs.map((p) => h("p", {}, p)),
+        s.activities.length ? h("ul", { class: "activities" }, s.activities.map((a) => h("li", {}, a))) : null,
+        s.table ? h("div", { class: "table-wrap" }, h("table", { class: "costs" },
+          h("thead", {}, h("tr", {}, s.table.header.map((c, i) => h("th", { scope: "col", class: i ? "num" : false }, c)))),
+          h("tbody", {}, s.table.rows.map((row) => h("tr", { class: row[0].startsWith("Indicative credit") ? "total" : false },
+            row.map((c, i) => (i ? h("td", { class: "num" }, c) : h("th", { scope: "row" }, c)))))))) : null,
+        s.gaps.length ? h("div", { class: "gaps" }, h("h3", {}, "To add before sending"), h("ul", {}, s.gaps.map((g) => h("li", {}, g)))) : null),
+      h("aside", { class: "client-said", "aria-label": `Client said, ${s.title}` },
+        h("h3", {}, "Client said"),
+        s.quotes.length
+          ? s.quotes.map((q) => h("blockquote", {}, h("p", {}, `“${q.sentence}”`), h("footer", {}, q.label)))
+          : h("p", { class: "muted" }, s.empty_note))));
+    const link = (src) => (/^https:\/\//.test(src) ? h("a", { href: src, target: "_blank", rel: "noopener noreferrer" }, src) : src);
+    $("view-review").replaceChildren(
+      h("header", { class: "review-head" },
+        h("p", { class: "eyebrow" }, "FIRST DRAFT: for consultant review"),
+        h("h1", {}, v.title, v.title_generated ? [" ", h("span", { class: "tag" }, "working title")] : null),
+        h("p", { class: "company" }, `${v.company} · claim year(s) ${v.years}`),
+        h("div", { class: "actions" }, actions),
+        h("p", { class: "toast", id: "toast", "aria-live": "polite" })),
+      h("div", { class: "summary-bar" },
+        h("section", { class: `banner tone-${v.verdict_tone}`, "aria-label": "Screen result" },
+          h("p", { class: "banner-title" }, v.banner),
+          v.reasons.length ? h("ul", {}, v.reasons.map((r) => h("li", {}, r))) : null),
+        h("section", { class: "credit", "aria-label": "Indicative credit" },
+          v.held
+            ? [h("p", { class: "credit-label" }, "Indicative credit"), h("p", { class: "credit-figure muted" }, "Not estimated"), h("p", { class: "credit-note" }, "The draft is held, so no credit is shown.")]
+            : [h("p", { class: "credit-label" }, "Indicative credit per year"), h("p", { class: "credit-figure" }, v.credit), h("p", { class: "credit-note" }, `${v.credit_total ? v.credit_total + " " : ""}${v.rules_label}.`)])),
+      sections,
+      v.questions.length ? h("section", { class: "panel" }, h("h2", {}, "Questions for the client"), h("ol", {}, v.questions.map((q) => h("li", {}, q)))) : null,
+      v.checklist.length ? h("section", { class: "panel" }, h("h2", {}, "Check before submitting"), h("ul", { class: "checklist" },
+        v.checklist.map((item) => h("li", {}, item.text, h("span", { class: "source" }, "Source: ", link(item.source)))))) : null);
+    $("rules-label").textContent = v.rules_label;
+    document.querySelectorAll("[data-save]").forEach((b) => b.addEventListener("click", () => save(b.dataset.save)));
+  }
+
+  document.querySelectorAll("[data-sample]").forEach((button) => button.addEventListener("click", () => {
+    fillForm(JSON.parse(api.sample_values(button.dataset.sample, today())));
+    $("loaded").textContent = `Loaded ${spec.samples[button.dataset.sample]}. Change anything you like, then press “Screen and draft” at the bottom.`;
+    $("loaded").hidden = false;
+  }));
+  $("clear").addEventListener("click", () => { fillForm({}); $("loaded").hidden = true; readForm(); });
+  $("form").addEventListener("submit", (event) => { event.preventDefault(); if (api) run(readForm(), false); });
+  $("nav-form").addEventListener("click", () => showView("form"));
+  $("nav-review").addEventListener("click", () => last && showView("review"));
+
+  start().catch((error) => {
+    console.error(error);
+    setStatus("The Python engine could not load in this browser. Reload the page, or run the tool locally (see the README).", true);
+  });
+}
+</script>
+</body>
+</html>

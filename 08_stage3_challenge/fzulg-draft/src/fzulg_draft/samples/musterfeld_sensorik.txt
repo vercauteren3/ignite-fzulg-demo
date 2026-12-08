@@ -1,0 +1,10 @@
+Musterfeld Sensorik GmbH, Augsburg, makes vibration sensors for industrial pumps. 85
+employees, annual revenue about EUR 14 million.
+They want a sensor that warns of bearing damage in a pump weeks before it fails, running on
+a small battery-powered chip. Nobody knows yet whether the early signal of damage can be
+told apart from normal pump noise with so little computing power on the chip. They are testing
+three signal-processing methods on a test rig. The project started in March 2025.
+Four engineers work on it, each about 60% of their time. For 2026 they expect about EUR
+280,000 in personnel costs for that time, EUR 50,000 for a university lab that runs part of the
+signal-processing research under contract, and EUR 20,000 depreciation on the test rig. They
+are claiming for 2026.

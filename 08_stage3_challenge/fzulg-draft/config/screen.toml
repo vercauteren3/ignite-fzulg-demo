@@ -1,0 +1,71 @@
+# R&D screen: transparent cue words, in English and German.
+# Matching is case-insensitive. A cue ending in * is a prefix ("test*" matches "testing", "testen");
+# any other cue only matches as a whole word or phrase ("ob" matches "ob", never "job").
+# Add or change cues here; no code change is needed. Run `fzulg-draft check-config` after editing.
+
+[thresholds]
+strong_min_hits = 2    # distinct cues needed for "strong"; 1 cue gives "needs review"; 0 gives "weak"
+routine_min_hits = 2   # distinct routine cues that, without strong technical uncertainty, hold the draft
+
+[cues]
+# Signs that the outcome is technically open (BSFZ: "technical or scientific uncertainty").
+technical_uncertainty = [
+    "nobody knows", "no one knows", "not known", "unknown", "unclear", "whether", "uncertain*",
+    "not sure", "may not be possible", "feasib*", "so little", "limited", "constraint*", "cannot yet",
+    "niemand weiß", "unklar", "ungewiss", "unsicher*", "nicht bekannt", "ob", "machbar*", "so wenig", "begrenzt*",
+]
+# Novelty must be set against something existing (BSFZ: delimit from the state of the art).
+novelty_comparison = [
+    "existing", "current*", "state of the art", "than", "unlike", "no other", "first", "not available",
+    "on the market", "conventional",
+    "bisher*", "stand der technik", "herkömmlich*", "erstmals", "im gegensatz",
+]
+# Signs of a planned, systematic approach.
+approach = [
+    "test*", "experiment*", "prototyp*", "test rig", "compar*", "method*", "hypothes*", "measur*",
+    "simulat*", "evaluat*", "trial*", "iterat*", "benchmark*",
+    "versuch*", "prüfstand", "vergleich*", "hypothese*",
+]
+# Signs of routine implementation, configuration or day-to-day work (not R&D).
+routine = [
+    "redesign*", "website", "online shop", "web shop", "relaunch", "standard", "off-the-shelf",
+    "existing theme", "theme", "plugin*", "cms", "migrat*", "install*", "upgrade*", "maintenance",
+    "configur*", "customi*", "rollout", "agency", "seo", "marketing",
+    "no technical uncertainty", "we know how", "straightforward",
+    "webseite", "wartung", "anpassung*", "standardsoftware", "keine technische unsicherheit",
+]
+# Commercial rather than technical uncertainty ("will customers like it?").
+commercial = [
+    "customer*", "client*", "market*", "sales", "sell*", "price*", "like the",
+    "kunde*", "markt*", "vertrieb*",
+]
+
+[questions]
+# Follow-up questions for the client, asked when a criterion is not strong.
+uncertainty = "Which technical question could not be answered with existing knowledge when the project started? What could fail technically?"
+novelty = "What is new compared with existing products or methods, and not only new to your company?"
+systematic_approach = "How are you testing it: which hypotheses, experiments or prototypes, and how will you judge success?"
+state_of_the_art = "Which existing solutions or methods did you look at, and why don't they solve the problem?"
+routine = "Which part of this goes beyond standard implementation, configuration or customisation?"
+commercial = "Is the uncertainty technical (can it be built?) rather than commercial (will customers buy it)?"
+
+# Why BSFZ applications fail in practice: headings from Ignite's BSFZ page (source key "bsfz" in rules_2026.toml).
+[failure_reasons.uncertainty_not_visible]
+title = "The uncertainty is not visible"
+text = "The project reads as a finished implementation plan, so the feature that establishes eligibility is missing."
+
+[failure_reasons.too_close_to_routine]
+title = "Too close to day-to-day business"
+text = "It is not clear where routine work ends and genuine development begins."
+
+[failure_reasons.state_of_art_not_delimited]
+title = "The state of the art is not clearly delimited"
+text = "The application says what was developed, but not what it differs from technically."
+
+[failure_reasons.work_packages_mismatch]
+title = "Work packages and technical risks do not match"
+text = "It must be clear which technical uncertainty each step addresses: hypotheses tested, solution paths compared."
+
+[failure_reasons.reconstructed_after_fact]
+title = "Reconstructed after the fact"
+text = "When described only after completion, open questions and discarded approaches are often no longer documented."

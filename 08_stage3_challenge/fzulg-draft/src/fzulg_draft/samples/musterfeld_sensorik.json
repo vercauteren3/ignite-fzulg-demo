@@ -1,0 +1,23 @@
+{
+  "_source": "Challenge brief, Track B, 'Sample enquiry (fictional)'. Sentences copied verbatim; 'novelty' restates the brief's own words because the brief has no separate 'what is new' answer.",
+  "company_name": "Musterfeld Sensorik GmbH",
+  "business_description": "Augsburg. Makes vibration sensors for industrial pumps.",
+  "taxable_in_germany": "yes",
+  "employees": 85,
+  "annual_revenue_eur": 14000000,
+  "project_title": "",
+  "problem": "They want a sensor that warns of bearing damage in a pump weeks before it fails, running on a small battery-powered chip.",
+  "uncertainty": "Nobody knows yet whether the early signal of damage can be told apart from normal pump noise with so little computing power on the chip.",
+  "novelty": "Warning of bearing damage weeks before a pump fails, computed on a small battery-powered chip.",
+  "approach": "They are testing three signal-processing methods on a test rig.",
+  "project_start": "2025-03-01",
+  "team_size": 4,
+  "time_share_pct": 60,
+  "personnel_costs_eur": 280000,
+  "contractor_costs_eur": 50000,
+  "contractor_description": "University lab that runs part of the signal-processing research under contract",
+  "equipment_depreciation_eur": 20000,
+  "equipment_description": "Test rig",
+  "equipment_exclusive": "unknown",
+  "claim_years": [2026]
+}

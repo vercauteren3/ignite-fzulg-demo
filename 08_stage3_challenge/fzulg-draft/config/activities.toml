@@ -1,0 +1,49 @@
+# Qualifying R&D activity templates. An activity is "supported" when at least one trigger appears in the
+# client's own text (problem, uncertainty, novelty, approach, contractor or equipment description); the
+# triggering sentence is shown next to it. Unsupported activities are listed only if always_suggest = true,
+# marked "suggested: confirm with the client". Matching rules are the same as in screen.toml.
+
+[[activity]]
+id = "feasibility"
+title = "Feasibility investigation under technical constraints"
+description = "Establish whether the technical target can be reached within the stated limits."
+triggers = ["whether", "feasib*", "so little", "limited", "constraint*", "ob", "machbar*", "so wenig", "begrenzt*"]
+
+[[activity]]
+id = "compare-methods"
+title = "Comparative investigation of alternative technical approaches"
+description = "Develop candidate approaches and compare them against agreed criteria, recording the ones discarded."
+triggers = ["compar*", "alternative*", "three", "several", "options", "approaches", "vergleich*", "ansätze", "varianten", "drei"]
+
+[[activity]]
+id = "experimental-testing"
+title = "Experimental testing on a test set-up or prototype"
+description = "Plan and run experiments on a test rig or prototype to confirm or reject the working hypotheses."
+triggers = ["test rig", "prototyp*", "test*", "experiment*", "trial*", "prüfstand", "versuch*"]
+
+[[activity]]
+id = "algorithm-development"
+title = "Development of new algorithms, models or signal processing"
+description = "Design and refine the algorithms or models at the core of the technical problem."
+triggers = ["algorithm*", "signal-processing", "signal processing", "model*", "machine learning", "neural", "ai", "signalverarbeitung*", "modell*"]
+
+[[activity]]
+id = "contract-research"
+title = "Contract research by an external research partner"
+description = "Research carried out on the company's behalf by an external partner, under contract."
+triggers = ["university", "institute", "lab", "laboratory", "research partner", "hochschule", "universität", "institut*", "labor"]
+requires_contractor = true
+
+[[activity]]
+id = "requirements"
+title = "Definition of target specifications and success criteria"
+description = "Fix measurable targets and the criteria for success before testing starts."
+triggers = ["target*", "specification*", "requirement*", "accuracy", "success criteri*", "zielwert*", "anforderung*"]
+always_suggest = true
+
+[[activity]]
+id = "evaluation-documentation"
+title = "Evaluation and documentation of results, including discarded approaches"
+description = "Evaluate results against the criteria and document what worked, what failed and why."
+triggers = ["document*", "evaluat*", "results", "dokumentation", "auswertung"]
+always_suggest = true

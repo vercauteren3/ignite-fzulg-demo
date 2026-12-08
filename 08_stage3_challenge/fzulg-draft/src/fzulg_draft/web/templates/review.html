@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% block title %}{{ draft.enquiry.company_name }}{% endblock %}
+{% block content %}
+<article class="review">
+  <header class="review-head">
+    <p class="eyebrow">Enquiry {{ stored.id }} · entered {{ entered }} · FIRST DRAFT: for consultant review</p>
+    <h1>{{ draft.title }}{% if draft.title_generated %} <span class="tag">working title</span>{% endif %}</h1>
+    <p class="company">{{ draft.enquiry.company_name }} · claim year(s) {{ years }}</p>
+    <div class="actions">
+      <a class="button primary" href="{{ base }}/draft.docx{{ suffix }}">Download Word</a>
+      <a class="button" href="{{ base }}/draft.md{{ suffix }}">Download Markdown</a>
+      {% if draft.held %}
+      <a class="button" href="{{ base }}?override=1">Draft anyway</a>
+      {% elif draft.overridden %}
+      <a class="button" href="{{ base }}">Back to screen result</a>
+      {% endif %}
+      <a class="button" href="/">Back to queue</a>
+    </div>
+  </header>
+
+  <div class="summary-bar">
+    <section class="banner tone-{{ verdict_tones[draft.screen.verdict] }}" aria-label="Screen result">
+      <p class="banner-title">{{ banner }}</p>
+      {% if draft.screen.reasons %}
+      <ul>
+        {% for reason in draft.screen.reasons %}
+        <li>{{ reason }}</li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+    </section>
+    <section class="credit" aria-label="Indicative credit">
+      {% if draft.held %}
+      <p class="credit-label">Indicative credit</p>
+      <p class="credit-figure muted">Not estimated</p>
+      <p class="credit-note">The draft is held, so no credit is shown.</p>
+      {% else %}
+      <p class="credit-label">Indicative credit per year</p>
+      <p class="credit-figure">{{ credit }}</p>
+      <p class="credit-note">{% if credit_total %}{{ credit_total }} {% endif %}{{ rules_label }}.</p>
+      {% endif %}
+    </section>
+  </div>
+
+  {% for view in sections %}
+  {% set section = view.section %}
+  <section class="draft-section" id="section-{{ section.key }}">
+    <div class="draft-main">
+      <h2>{{ section.title }}</h2>
+      <p class="confidence"><span class="chip tone-{{ status_tones[section.confidence] }}">{{ status_labels[section.confidence] }}</span> {{ section.confidence_reason }}</p>
+      {% for paragraph in section.paragraphs %}
+      <p>{{ paragraph }}</p>
+      {% endfor %}
+      {% if view.activities %}
+      <ul class="activities">
+        {% for line in view.activities %}
+        <li>{{ line }}</li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+      {% if view.table %}
+      <div class="table-wrap">
+        <table class="costs">
+          <thead>
+            <tr>
+              {% for cell in view.table.header %}
+              <th scope="col"{{ ' class="num"'|safe if not loop.first }}>{{ cell }}</th>
+              {% endfor %}
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in view.table.rows %}
+            <tr{{ ' class="total"'|safe if row[0].startswith("Indicative credit") }}>
+              {% for cell in row %}
+              {% if loop.first %}
+              <th scope="row">{{ cell }}</th>
+              {% else %}
+              <td class="num">{{ cell }}</td>
+              {% endif %}
+              {% endfor %}
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% endif %}
+      {% if section.gaps %}
+      <div class="gaps">
+        <h3>To add before sending</h3>
+        <ul>
+          {% for gap in section.gaps %}
+          <li>{{ gap }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+    </div>
+    <aside class="client-said" aria-label="Client said, {{ section.title }}">
+      <h3>Client said</h3>
+      {% for quote in view.quotes %}
+      <blockquote>
+        <p>“{{ quote.sentence }}”</p>
+        <footer>{{ quote.label }}</footer>
+      </blockquote>
+      {% else %}
+      <p class="muted">{{ view.empty_note }}</p>
+      {% endfor %}
+    </aside>
+  </section>
+  {% endfor %}
+
+  {% if draft.questions %}
+  <section class="panel">
+    <h2>Questions for the client</h2>
+    <ol>
+      {% for question in draft.questions %}
+      <li>{{ question }}</li>
+      {% endfor %}
+    </ol>
+  </section>
+  {% endif %}
+
+  {% if draft.checklist %}
+  <section class="panel">
+    <h2>Check before submitting</h2>
+    <ul class="checklist">
+      {% for item in draft.checklist %}
+      <li>
+        {{ item.text }}
+        <span class="source">Source:
+          {% if item.source is web_address %}
+          <a href="{{ item.source }}" rel="noopener noreferrer">{{ item.source }}</a>
+          {% else %}
+          {{ item.source }}
+          {% endif %}
+        </span>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+</article>
+{% endblock %}

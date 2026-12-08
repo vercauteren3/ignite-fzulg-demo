@@ -1,0 +1,67 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "fzulg-draft"
+version = "0.1.0"
+description = "Turn a German R&D enquiry into a first BSFZ draft and an indicative Forschungszulage estimate, with rules and templates checked in Python."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.110",
+    "uvicorn>=0.29",
+    "jinja2>=3.1",
+    "pydantic>=2.6,<3",
+    "python-multipart>=0.0.9",
+    "python-docx>=1.1",
+    "reportlab>=4.2",
+]
+
+[project.optional-dependencies]
+ai = [
+    "anthropic>=2.18",
+]
+dev = [
+    "anthropic>=2.18",
+    "pytest>=8",
+    "httpx>=0.27",
+    "ruff>=0.6",
+    "mypy>=1.11",
+    "types-reportlab",
+]
+
+[project.scripts]
+fzulg-draft = "fzulg_draft.command_line:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/fzulg_draft"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# Tests import from src/ directly, so they still run if the editable-install .pth is skipped
+# (iCloud-synced folders can mark it hidden, and Python then ignores it).
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "N", "PL"]
+ignore = ["PLR0913", "PLR2004", "RUF001", "RUF002", "RUF003"]
+
+[tool.ruff.lint.per-file-ignores]
+# `serve` imports uvicorn and the web app only when it runs, so `draft` and `check-config` start fast.
+"src/fzulg_draft/command_line.py" = ["PLC0415"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+files = ["src"]
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = ["docx.*"]
+ignore_missing_imports = true

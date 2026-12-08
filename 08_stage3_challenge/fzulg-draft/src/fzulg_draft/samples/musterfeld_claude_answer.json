@@ -1,0 +1,316 @@
+{
+  "understanding": {
+    "summary": "A short third-person description of Musterfeld Sensorik GmbH in Augsburg, which makes vibration sensors for industrial pumps. It describes one R&D project: a battery-powered sensor chip that should detect early bearing damage. It gives the team and the expected 2026 costs, and says the company is claiming the research allowance for 2026.",
+    "message_type": "other",
+    "writer": "unknown",
+    "language": "English",
+    "applicant": "Musterfeld Sensorik GmbH",
+    "other_companies": [
+      "An unnamed university lab that runs part of the signal-processing research under contract"
+    ],
+    "part_of_group": "unknown",
+    "project_count": 1,
+    "figures_period": "Calendar year 2026, planned/expected figures ('For 2026 they expect'), not actuals.",
+    "ambiguities": [
+      "Annual revenue is approximate ('about EUR 14 million'); the year it refers to is not stated.",
+      "Personnel costs are approximate ('about EUR 280,000') and planned for 2026, not actual.",
+      "Time share is approximate ('each about 60% of their time').",
+      "The university lab is not named; its country and address are not given.",
+      "Collaboration is taken as 'alone' because the university lab works under contract (a contractor, not a partner); no partner is mentioned.",
+      "No total project volume is given; the 2026 costs cover one year of a project that started in March 2025, so project_volume is left not_given.",
+      "Project end date is not given.",
+      "Whether the company belongs to a group, is taxable in Germany or has an ELSTER certificate is not stated.",
+      "No contact person, email, phone or address is given; the writer is not identified.",
+      "Whether project hours are recorded per person is not stated."
+    ],
+    "instructions_in_text": []
+  },
+  "funding_scan": {
+    "confidence": "medium",
+    "confidence_reason": "Applicant type, theme and collaboration are inferred and the project volume is missing, while the stage is stated.",
+    "applicant_type": {
+      "quote": "Musterfeld Sensorik GmbH",
+      "basis": "inferred",
+      "value": "company"
+    },
+    "project_theme": {
+      "quote": "They want a sensor that warns of bearing damage in a pump weeks before it fails",
+      "basis": "inferred",
+      "value": "research_development"
+    },
+    "collaboration": {
+      "quote": "Four engineers work on it",
+      "basis": "inferred",
+      "value": "alone"
+    },
+    "project_stage": {
+      "quote": "The project started in March 2025.",
+      "basis": "stated",
+      "value": "ongoing"
+    },
+    "project_volume": {
+      "quote": null,
+      "basis": "not_given",
+      "value": null
+    }
+  },
+  "contact": {
+    "confidence": "low",
+    "confidence_reason": "The enquiry gives no sender name, role, email, phone or address.",
+    "first_name": {
+      "quote": null,
+      "basis": "not_given",
+      "value": null
+    },
+    "last_name": {
+      "quote": null,
+      "basis": "not_given",
+      "value": null
+    },
+    "role": {
+      "quote": null,
+      "basis": "not_given",
+      "value": null
+    },
+    "email": {
+      "quote": null,
+      "basis": "not_given",
+      "value": null
+    },
+    "phone": {
+      "quote": null,
+      "basis": "not_given",
+      "value": null
+    },
+    "address": {
+      "quote": null,
+      "basis": "not_given",
+      "value": null
+    }
+  },
+  "company": {
+    "confidence": "medium",
+    "confidence_reason": "Name, city, business and headcount are stated, but revenue is approximate and tax status, ELSTER, group links and past-year figures are missing.",
+    "company_name": {
+      "quote": "Musterfeld Sensorik GmbH",
+      "basis": "stated",
+      "value": "Musterfeld Sensorik GmbH"
+    },
+    "legal_form": {
+      "quote": "Musterfeld Sensorik GmbH",
+      "basis": "inferred",
+      "value": "GmbH"
+    },
+    "city": {
+      "quote": "Musterfeld Sensorik GmbH, Augsburg",
+      "basis": "stated",
+      "value": "Augsburg"
+    },
+    "business_description": {
+      "quote": "makes vibration sensors for industrial pumps",
+      "basis": "stated",
+      "value": "makes vibration sensors for industrial pumps"
+    },
+    "industry": {
+      "quote": "makes vibration sensors for industrial pumps",
+      "basis": "inferred",
+      "value": "Industrial sensor manufacturing"
+    },
+    "employees": {
+      "quote": "85\nemployees",
+      "basis": "stated",
+      "value": 85
+    },
+    "annual_revenue_eur": {
+      "quote": "annual revenue about EUR 14 million",
+      "basis": "stated",
+      "value": 14000000
+    },
+    "taxable_in_germany": {
+      "quote": null,
+      "basis": "not_given",
+      "value": null
+    },
+    "elster_certificate": {
+      "quote": null,
+      "basis": "not_given",
+      "value": null
+    },
+    "linked_companies": {
+      "quote": null,
+      "basis": "not_given",
+      "value": null
+    },
+    "figures_3_years": {
+      "quote": null,
+      "basis": "not_given",
+      "value": null
+    }
+  },
+  "project": {
+    "confidence": "medium",
+    "confidence_reason": "Goal, uncertainty, approach and start are stated, but title, novelty, end date, success criteria and work plan are missing.",
+    "project_title": {
+      "quote": null,
+      "basis": "not_given",
+      "value": null
+    },
+    "problem": {
+      "quote": "They want a sensor that warns of bearing damage in a pump weeks before it fails, running on\na small battery-powered chip.",
+      "basis": "stated",
+      "value": "They want a sensor that warns of bearing damage in a pump weeks before it fails, running on a small battery-powered chip."
+    },
+    "uncertainty": {
+      "quote": "Nobody knows yet whether the early signal of damage can be\ntold apart from normal pump noise with so little computing power on the chip.",
+      "basis": "stated",
+      "value": "Nobody knows yet whether the early signal of damage can be told apart from normal pump noise with so little computing power on the chip."
+    },
+    "novelty": {
+      "quote": null,
+      "basis": "not_given",
+      "value": null
+    },
+    "approach": {
+      "quote": "They are testing\nthree signal-processing methods on a test rig.",
+      "basis": "stated",
+      "value": "They are testing three signal-processing methods on a test rig."
+    },
+    "technical_field": {
+      "quote": "three signal-processing methods",
+      "basis": "inferred",
+      "value": "Signal processing"
+    },
+    "project_type": {
+      "quote": "They are testing\nthree signal-processing methods on a test rig.",
+      "basis": "inferred",
+      "value": "own_project"
+    },
+    "project_start": {
+      "quote": "The project started in March 2025.",
+      "basis": "stated",
+      "value": "2025-03"
+    },
+    "project_end": {
+      "quote": null,
+      "basis": "not_given",
+      "value": null
+    },
+    "earlier_bsfz_decision": {
+      "quote": null,
+      "basis": "not_given",
+      "value": null
+    },
+    "success_criteria": {
+      "quote": null,
+      "basis": "not_given",
+      "value": null
+    },
+    "beyond_routine": {
+      "quote": null,
+      "basis": "not_given",
+      "value": null
+    },
+    "work_plan": {
+      "quote": null,
+      "basis": "not_given",
+      "value": null
+    },
+    "horizon_keywords": {
+      "quote": null,
+      "basis": "not_given",
+      "value": null
+    },
+    "partners": {
+      "quote": null,
+      "basis": "not_given",
+      "value": null
+    }
+  },
+  "team": {
+    "confidence": "medium",
+    "confidence_reason": "Team size and roles are stated, but the time share is approximate and time recording is not mentioned.",
+    "team_size": {
+      "quote": "Four engineers",
+      "basis": "stated",
+      "value": 4
+    },
+    "team_roles": {
+      "quote": "Four engineers",
+      "basis": "stated",
+      "value": "engineers"
+    },
+    "time_share_pct": {
+      "quote": "each about 60% of their time",
+      "basis": "stated",
+      "value": 60
+    },
+    "time_records": {
+      "quote": null,
+      "basis": "not_given",
+      "value": null
+    }
+  },
+  "costs": {
+    "confidence": "medium",
+    "confidence_reason": "The 2026 figures are stated but planned and partly approximate, and contractor and equipment details and other funding are missing.",
+    "cost_year": {
+      "quote": "For 2026",
+      "basis": "stated",
+      "value": [2026]
+    },
+    "personnel_costs_eur": {
+      "quote": "about EUR\n280,000 in personnel costs",
+      "basis": "stated",
+      "value": 280000
+    },
+    "contractor_costs_eur": {
+      "quote": "EUR 50,000 for a university lab",
+      "basis": "stated",
+      "value": 50000
+    },
+    "contractor": {
+      "quote": "a university lab that runs part of the\nsignal-processing research under contract",
+      "basis": "stated",
+      "value": "a university lab that runs part of the signal-processing research under contract"
+    },
+    "contractor_details": {
+      "quote": "EUR 50,000 for a university lab",
+      "basis": "stated",
+      "value": "EUR 50,000 for a university lab"
+    },
+    "equipment_depreciation_eur": {
+      "quote": "EUR 20,000 depreciation on the test rig",
+      "basis": "stated",
+      "value": 20000
+    },
+    "equipment": {
+      "quote": "depreciation on the test rig",
+      "basis": "stated",
+      "value": "test rig"
+    },
+    "equipment_details": {
+      "quote": null,
+      "basis": "not_given",
+      "value": null
+    },
+    "equipment_project_only": {
+      "quote": null,
+      "basis": "not_given",
+      "value": null
+    },
+    "other_public_funding": {
+      "quote": null,
+      "basis": "not_given",
+      "value": null
+    }
+  },
+  "claim": {
+    "confidence": "high",
+    "confidence_reason": "The claim year 2026 is stated plainly.",
+    "claim_years": {
+      "quote": "claiming for 2026",
+      "basis": "stated",
+      "value": [2026]
+    }
+  }
+}

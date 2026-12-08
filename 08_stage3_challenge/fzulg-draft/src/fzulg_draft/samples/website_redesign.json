@@ -1,0 +1,23 @@
+{
+  "_source": "Written for the demo (fictional), as the brief asks: an enquiry that describes routine work.",
+  "company_name": "Brandt Haushaltswaren GmbH",
+  "business_description": "Online retailer of household goods, Hamburg.",
+  "taxable_in_germany": "yes",
+  "employees": 40,
+  "annual_revenue_eur": 6000000,
+  "project_title": "",
+  "problem": "We want to redesign our company website so it looks modern and works well on mobile phones.",
+  "uncertainty": "We are not sure customers will like the new design.",
+  "novelty": "New design, new product photos and a new online shop plugin.",
+  "approach": "An agency will build it on a standard CMS with an existing theme and migrate our content.",
+  "project_start": "2026-01-01",
+  "team_size": 2,
+  "time_share_pct": 30,
+  "personnel_costs_eur": 40000,
+  "contractor_costs_eur": 60000,
+  "contractor_description": "Web design agency",
+  "equipment_depreciation_eur": 0,
+  "equipment_description": "",
+  "equipment_exclusive": "unknown",
+  "claim_years": [2026]
+}

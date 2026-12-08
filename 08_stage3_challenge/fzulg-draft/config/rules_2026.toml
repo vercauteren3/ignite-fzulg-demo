@@ -1,0 +1,45 @@
+# Simplified 2026 Forschungszulage rules, as set by the challenge brief (Track B, "Rules for the cost estimate").
+# The brief says to use these for every claim year. Real-law differences are not calculated; they appear as
+# checklist notes below, so the consultant knows what to verify.
+#
+# Money and rates are strings, so they are read as exact decimals (never floats).
+
+rules_year = 2026
+label = "Indicative estimate under the simplified 2026 rules of the challenge brief"
+
+contractor_share = "0.70"           # 70% of contract-research fees count as eligible
+eligible_cap_eur = "12000000"       # eligible costs count up to EUR 12m per year
+rate_standard = "0.25"
+rate_sme = "0.35"
+sme_employee_limit = 250            # SME if FEWER than 250 employees ...
+sme_revenue_limit_eur = "50000000"  # ... AND annual revenue of EUR 50m or less
+
+# Plausibility band for personnel cost per full-time equivalent. Outside it, the consultant is asked to check
+# what the personnel figure includes. A judgement call, not a legal rule: tune it with Ignite's data.
+per_fte_low_eur = "30000"
+per_fte_high_eur = "200000"
+
+[notes]
+# Checklist wording. The code decides WHEN a note applies; {placeholders} are filled in by the code.
+indicative = "This is an indicative estimate under the brief's simplified 2026 rules. The BSFZ certifies whether the project is R&D; the tax office then sets the amount."
+sme_full_test = "SME status here uses headcount and revenue only. Check the balance sheet total and any linked or partner companies (the full SME test)."
+time_share = "Confirm that time records support about {pct}% of working time on the project for {team} people ({fte} full-time equivalents)."
+overhead = "Overheads are not included: the brief leaves them out. This project started in {start}, so the law adds a flat 20% for overheads; the real credit is higher."
+overhead_none = "No 20% overhead: the project started in {start}, and the flat 20% applies only to projects begun after 31 December 2025."
+planned_costs = "The {years} costs are planned figures. The credit is claimed on actual costs after the year ends; update them then."
+same_figures = "The same annual figures are used for every claim year ({years}). Ask for each year's actual costs."
+contract_research = "Contract research counts at 70%. Confirm the contract: research done on the client's behalf, and who the contractor is ({contractor}). Projects started before 28 March 2024 used 60%."
+equipment_unknown = "Depreciation is counted on the assumption that the equipment ({equipment}) is used only for this project. If it is not, the credit is {amount} per year. Confirm with the client."
+equipment_excluded = "Depreciation is excluded because the equipment is not used only for this project."
+retro_years = "Claim years before 2026 ({years}) used other caps and rates, e.g. a EUR 10m cap from 28 March 2024 and EUR 4m from 1 July 2020. As the brief asks, this estimate applies the 2026 rules to every year. Recompute with each year's rules before filing."
+reconstructed = "For past years, check that the open technical questions and discarded approaches were documented at the time. BSFZ applications often fail when the project is reconstructed after the fact."
+per_fte = "Personnel cost per full-time equivalent is {amount}, outside the usual {low} to {high} range. Check what the personnel figure includes."
+cap = "Eligible costs are above the EUR 12m annual cap, so the estimate uses EUR 12m for each year."
+taxable_unknown = "Confirm that the company is liable to tax in Germany. Only then is it entitled to the Forschungszulage."
+not_taxable = "As entered, the company is not liable to tax in Germany, so the Forschungszulage does not apply."
+
+[sources]
+brief = "Ignite FDE challenge brief, Track B"
+fzulg = "https://ignite-group.com/de-en/grants/forschungszulage/forschungszulagengesetz/"
+bsfz = "https://ignite-group.com/de-en/grants/forschungszulage/bsfz/"
+input = "Client enquiry"

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{% endblock %} · FZulG draft assistant</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap site-header-inner">
+    <a class="brand" href="/">FZulG draft assistant</a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="/">Queue</a>
+      <a href="/enquiries/new">New enquiry</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+{% block content %}{% endblock %}
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <p>{{ rules_label }}. The BSFZ decides whether a project is R&amp;D; the tax office sets the amount.</p>
+    <p>No AI was used: rules and templates only.</p>
+  </div>
+</footer>
+</body>
+</html>

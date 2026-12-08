@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}New enquiry{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>New enquiry</h1>
+  <div class="actions">
+    <a class="button" href="/enquiries/new?sample=musterfeld">Load sample enquiry</a>
+    <a class="button" href="/enquiries/new?sample=website">Load routine example</a>
+  </div>
+</div>
+<p class="lead">Enter the client's enquiry in their own words. The tool screens it for R&amp;D, drafts the BSFZ application from those words and calculates the indicative credit. Amounts can be typed as written, e.g. 280.000 € or 280,000.</p>
+{% if loaded %}
+<p class="notice">Loaded {{ loaded }}. Change anything you like, then press “Screen and draft” at the bottom.</p>
+{% endif %}
+{% if errors %}
+<div class="error-summary" id="form-errors" role="alert">
+  <h2>Please check the form</h2>
+  {% for message in top_errors %}
+  <p>{{ message }}</p>
+  {% endfor %}
+  {% if field_errors %}
+  <ul>
+    {% for name, label, message in field_errors %}
+    <li><a href="#{{ name }}">{{ label }}</a>: {{ message }}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  <p>Everything you typed is kept.</p>
+</div>
+{% endif %}
+<form class="enquiry-form" method="post" action="/enquiries" novalidate>
+  {% for group in groups %}
+  <fieldset>
+    <legend>{{ group.title }}</legend>
+    {% for field in group.fields %}
+    {% set error = errors.get(field.name, "") %}
+    {% set value = values.get(field.name, field.default) %}
+    {% set described = field.name ~ "-hint" ~ (" " ~ field.name ~ "-error" if error else "") %}
+    <div class="field{{ ' has-error' if error }}">
+      <label for="{{ field.name }}">{{ field.label }}</label>
+      <p class="hint" id="{{ field.name }}-hint">{{ field.hint }}</p>
+      {% if field.kind == "textarea" %}
+      <textarea id="{{ field.name }}" name="{{ field.name }}" rows="{{ field.rows }}" aria-describedby="{{ described }}"{{ ' aria-invalid="true"'|safe if error }}>{{ value }}</textarea>
+      {% elif field.kind == "select" %}
+      <select id="{{ field.name }}" name="{{ field.name }}" aria-describedby="{{ described }}"{{ ' aria-invalid="true"'|safe if error }}>
+        {% for option_value, option_label in field.options %}
+        <option value="{{ option_value }}"{{ ' selected' if value == option_value }}>{{ option_label }}</option>
+        {% endfor %}
+      </select>
+      {% elif field.kind == "month" %}
+      <input type="month" id="{{ field.name }}" name="{{ field.name }}" value="{{ value }}" placeholder="2025-03" aria-describedby="{{ described }}"{{ ' aria-invalid="true"'|safe if error }}>
+      {% else %}
+      <input type="text" id="{{ field.name }}" name="{{ field.name }}" value="{{ value }}"{% if field.inputmode %} inputmode="{{ field.inputmode }}" class="short"{% endif %} autocomplete="off" aria-describedby="{{ described }}"{{ ' aria-invalid="true"'|safe if error }}>
+      {% endif %}
+      {% if error %}
+      <p class="field-error" id="{{ field.name }}-error">{{ error }}</p>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </fieldset>
+  {% endfor %}
+  {% set years_error = errors.get("claim_years", "") %}
+  <fieldset id="claim_years" class="{{ 'has-error' if years_error }}" aria-describedby="claim_years-hint{{ ' claim_years-error' if years_error }}">
+    <legend>Claim</legend>
+    <p class="hint" id="claim_years-hint">Tick each year to claim. The Forschungszulage can go back up to {{ max_years_back }} years; the same yearly costs are used for every year ticked.</p>
+    <div class="checkboxes">
+      {% for year in claim_year_options %}
+      <label class="checkbox"><input type="checkbox" name="claim_years" value="{{ year }}"{{ ' checked' if year|string in ticked }}> {{ year }}</label>
+      {% endfor %}
+    </div>
+    {% if years_error %}
+    <p class="field-error" id="claim_years-error">{{ years_error }}</p>
+    {% endif %}
+  </fieldset>
+  <div class="form-actions">
+    <button type="submit" class="button primary">Screen and draft</button>
+    <a class="button" href="/">Cancel</a>
+  </div>
+</form>
+{% endblock %}

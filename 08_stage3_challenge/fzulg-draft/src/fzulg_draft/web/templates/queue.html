@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Enquiries{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Enquiries</h1>
+  <div class="actions">
+    <a class="button primary" href="/enquiries/new">New enquiry</a>
+  </div>
+</div>
+{% if rows %}
+<p class="lead">Newest first. Click a company to review its draft and download it for Word.</p>
+<div class="table-wrap">
+  <table class="queue">
+    <thead>
+      <tr>
+        <th scope="col">Company</th>
+        <th scope="col">Entered</th>
+        <th scope="col">Screen result</th>
+        <th scope="col" class="num">Indicative credit per year</th>
+        {% for heading in headings %}
+        <th scope="col">{{ heading }}</th>
+        {% endfor %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in rows %}
+      <tr>
+        <td><a href="/enquiries/{{ row.id }}">{{ row.company }}</a></td>
+        <td class="nowrap">{{ row.entered }}</td>
+        <td><span class="chip tone-{{ verdict_tones[row.verdict] }}">{{ verdict_labels[row.verdict] }}</span></td>
+        <td class="num">{{ row.credit }}</td>
+        {% for rating in row.ratings %}
+        <td>
+          {% if rating is none %}
+          <span class="chip tone-none">Not drafted</span>
+          {% else %}
+          <span class="chip tone-{{ status_tones[rating] }}">{{ status_labels[rating] }}</span>
+          {% endif %}
+        </td>
+        {% endfor %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<p class="muted">Ratings: <strong>Strong</strong> means the client's own words support the section; <strong>Needs review</strong> means a consultant should check or add something; <strong>Weak</strong> means the enquiry does not support it yet. “Held” means the screen stopped the draft (routine work, or not taxable in Germany), so no credit is shown.</p>
+{% else %}
+<div class="empty">
+  <h2>No enquiries yet</h2>
+  <p>Enter a client's enquiry in their own words. The tool screens it for R&amp;D, drafts the BSFZ application from those words and calculates the indicative Forschungszulage.</p>
+  <p>To see how it works, start with an example. It opens the form filled in, ready to submit.</p>
+  <div class="actions">
+    <a class="button primary" href="/enquiries/new?sample=musterfeld">Try the sample enquiry</a>
+    <a class="button" href="/enquiries/new?sample=website">Try a routine enquiry</a>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
