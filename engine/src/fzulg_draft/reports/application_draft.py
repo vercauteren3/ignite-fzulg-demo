@@ -105,7 +105,8 @@ TEMPLATES: dict[str, str] = {
     ),
     "held": (
         "No application text is drafted, so nothing is presented as R&D that the client has not described. "
-        "A consultant can still choose “Draft anyway”."
+        "If the client describes a technical uncertainty, update the answers under Review information and "
+        "make the draft again."
     ),
 }
 
