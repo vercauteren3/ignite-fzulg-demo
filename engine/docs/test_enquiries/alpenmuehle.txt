@@ -1,0 +1,16 @@
+From: Nora Weiss, Technical Director, AlpenMühle Lebensmitteltechnik GmbH
+Subject: Research project on drying fruit with less energy
+
+Hello,
+
+We are a food-processing equipment company based in Freiburg, Germany. We have 62 employees and annual revenue of approximately €9 million.
+
+We are developing a drying process for apple pieces that uses less energy while keeping their texture and shelf life. Existing low-temperature drying methods take too long, and increasing the temperature makes the fruit hard on the outside while the centre remains moist.
+
+Our engineers want to find out whether changing the airflow during drying can remove moisture evenly without damaging the fruit. We do not yet know which airflow patterns will work, or whether the process can reliably prevent moisture from becoming trapped in the centre. In an early test, one airflow setting reduced drying time, but the apple pieces dried unevenly.
+
+The team is building a small test chamber and comparing three airflow patterns at different temperatures. They will measure drying time, moisture distribution and texture, then adjust the settings based on the results.
+
+The project started in February 2026. Three engineers spend around half their time on it. For 2026, we expect €165,000 in personnel costs, €40,000 for a university laboratory carrying out moisture analysis under contract, and €12,000 in depreciation for equipment used only on this project. We would like to claim for 2026.
+
+Could you help us assess the project for the German R&D tax credit?
