@@ -269,12 +269,14 @@ def _uncertainty(enquiry: Enquiry, screen: Screen, settings: Settings) -> Sectio
     t = TEMPLATES
     gaps: list[str] = []
     question = open_question(enquiry.uncertainty) if enquiry.uncertainty else None
+    if question:  # 'whether our sensor …' -> 'whether the company's sensor …'
+        question = (company_voice(question[0]), company_voice(question[1]))
     if question and question[1]:
         paragraphs = [t["uncertainty_open_more"].format(question=question[0], more=question[1])]
     elif question:
         paragraphs = [t["uncertainty_open"].format(question=question[0])]
     elif enquiry.uncertainty:
-        paragraphs = [t["uncertainty"].format(uncertainty=enquiry.uncertainty)]
+        paragraphs = [t["uncertainty"].format(uncertainty=company_voice(enquiry.uncertainty))]
     else:
         paragraphs, gaps = [t["no_uncertainty"]], [GAPS["uncertainty"]]
     # The BSFZ asks where the approach could fail and rejects a general "the goal may not be reached".

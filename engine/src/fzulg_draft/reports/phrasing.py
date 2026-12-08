@@ -57,14 +57,19 @@ def open_question(text: str) -> tuple[str, str] | None:
 
 
 def company_voice(text: str) -> str:
-    """Each sentence that opens with 'We are' / 'They are' (have, will, plan to) speaks about the company."""
+    """Each sentence that opens with 'We are' / 'They are' (have, will, plan to) speaks about the company, and
+    'our' becomes 'the company's'."""
     return " ".join(_company_sentence(sentence) for sentence in split_sentences(text))
 
 
 _GERUND = ("testing ", "comparing ", "developing ", "building ", "evaluating ", "investigating ")
 
 
+_OUR = re.compile(r"\b([Oo])ur\b")
+
+
 def _company_sentence(sentence: str) -> str:
+    sentence = _OUR.sub(lambda m: "The company's" if m[1] == "O" else "the company's", sentence)
     lower = sentence.lower()
     for opening, replacement in _SUBJECTS:
         if lower.startswith(opening):

@@ -137,3 +137,13 @@ def test_a_contractor_sentence_is_kept() -> None:
 
 def test_an_approach_written_as_a_note_speaks_about_the_company() -> None:
     assert company_voice("Testing three methods.") == "The company is testing three methods."
+
+
+def test_our_becomes_the_companys() -> None:
+    assert company_voice("Our engineers are testing two additives.") == (
+        "The company's engineers are testing two additives."
+    )
+    assert company_voice("In our first trials, 4 of 10 trays warped.") == (
+        "In the company's first trials, 4 of 10 trays warped."
+    )
+    assert company_voice("Hours of labour are tracked.") == "Hours of labour are tracked."  # whole word only
