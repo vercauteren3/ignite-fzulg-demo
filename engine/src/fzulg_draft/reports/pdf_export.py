@@ -10,7 +10,7 @@ turns it into blocks, and ReportLab lays them out:
 - Ignite's colours: aubergine headings, mint accents, slate secondary text, on white;
 - the Ignite Group logo top right on every page (the only image), and the footer of Ignite's flyers:
   "ignite-group.com · page n / N · EXPERTS IN FUNDING";
-- the consultant notes always start on a new page.
+- consultant notes flow after the report, with their heading kept with the following content.
 If the result has more than MAX_PAGES pages it is laid out again with smaller type: first the notes page
 (down to 78%), then the application (down to 82%). The page count comes back with the PDF, so the page can
 warn when even that is not enough.
@@ -43,7 +43,6 @@ from reportlab.platypus import (
     KeepTogether,
     ListFlowable,
     ListItem,
-    PageBreak,
     Paragraph,
     SimpleDocTemplate,
     Spacer,
@@ -228,7 +227,7 @@ def _fonts() -> None:
 
 def _styles(s: float) -> dict[str, ParagraphStyle]:
     body = ParagraphStyle(
-        "body", fontName="OS", fontSize=10.5 * s, leading=16 * s, textColor=INK, spaceAfter=6 * s
+        "body", fontName="OS", fontSize=11.5 * s, leading=17 * s, textColor=INK, spaceAfter=6 * s
     )
     return {
         "body": body,
@@ -277,7 +276,7 @@ def _styles(s: float) -> dict[str, ParagraphStyle]:
             keepWithNext=True,
         ),
         "basis": ParagraphStyle(
-            "basis", body, fontSize=8.5 * s, leading=12 * s, textColor=SLATE, spaceBefore=5 * s
+            "basis", body, fontSize=9.5 * s, leading=13 * s, textColor=SLATE, spaceBefore=5 * s
         ),
         "intro": ParagraphStyle(  # explains the list below it: never left alone at the foot of a page
             "intro",
@@ -288,9 +287,9 @@ def _styles(s: float) -> dict[str, ParagraphStyle]:
             spaceAfter=2 * s,
             keepWithNext=True,
         ),
-        "cell": ParagraphStyle("cell", body, fontSize=9.5 * s, leading=13 * s, spaceAfter=0),
+        "cell": ParagraphStyle("cell", body, fontSize=10.2 * s, leading=14 * s, spaceAfter=0),
         "cell_num": ParagraphStyle(
-            "cell_num", body, fontSize=9.5 * s, leading=13 * s, spaceAfter=0, alignment=TA_RIGHT
+            "cell_num", body, fontSize=10.2 * s, leading=14 * s, spaceAfter=0, alignment=TA_RIGHT
         ),
         "th": ParagraphStyle(
             "th", body, fontName="SG-Bold", fontSize=7.6 * s, leading=10 * s, textColor=SLATE, spaceAfter=0
@@ -308,7 +307,7 @@ def _styles(s: float) -> dict[str, ParagraphStyle]:
         "cell_note": ParagraphStyle(
             "cell_note", body, fontSize=8.5 * s, leading=12 * s, textColor=SLATE, spaceAfter=0
         ),
-        "li": ParagraphStyle("li", body, fontSize=10 * s, leading=14.5 * s, spaceAfter=2.5 * s),
+        "li": ParagraphStyle("li", body, fontSize=11.2 * s, leading=16 * s, spaceAfter=3 * s),
     }
 
 
@@ -328,8 +327,6 @@ def _flowables(blocks: list[Block], scale: tuple[float, float], width: float) ->
                 _title(block.text, st["h1"], width),
             ]
         elif block.kind == "h2":
-            if "doc-notes" in block.css:
-                out.append(PageBreak())
             out.append(CondPageBreak(30 * mm))
             out.append(Paragraph(_numbered(block.text), st["h2"]))
         elif block.kind == "h3":
@@ -346,7 +343,8 @@ def _flowables(blocks: list[Block], scale: tuple[float, float], width: float) ->
                 "doc-intro": "intro",
             }.get(block.css, "body")
             text = block.text.upper() if style == "kicker" else block.text
-            out.append(Paragraph(text, st[style]))
+            paragraph = Paragraph(text, st[style])
+            out.append(KeepTogether([paragraph]) if style == "basis" else paragraph)
         elif block.kind == "ul":
             items: list[Any] = [
                 ListItem(Paragraph(item, st["li"]), leftIndent=9 * s, value="•") for item in block.items

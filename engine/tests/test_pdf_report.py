@@ -98,10 +98,10 @@ def test_the_sample_is_a_pdf_of_at_most_four_pages() -> None:
     assert result.scale[0] == 1.0  # the application text is never shrunk for the sample
 
 
-def test_the_notes_always_start_on_a_new_page() -> None:
+def test_the_notes_do_not_force_an_unnecessary_new_page() -> None:
     flow = _flowables(parse(_sample_report_html()), (1.0, 1.0), 400)
     breaks = [i for i, f in enumerate(flow) if isinstance(f, PageBreak)]
-    assert len(breaks) == 1
+    assert len(breaks) == 0
 
 
 def test_too_much_text_is_made_smaller_and_reported() -> None:
