@@ -21,6 +21,11 @@ class WordingTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate_wording(self.wording, self.record)
 
+    def test_evidence_accepts_equivalent_apostrophes_and_spacing(self):
+        self.record.fields[0].value = 'They’re testing  three formulations.'
+        self.wording.activities[0].evidence = "They're testing three formulations."
+        self.assertEqual(validate_wording(self.wording, self.record), self.wording)
+
     def test_no_model_generated_numbers(self):
         self.wording.activities[0].text = 'Compare 99 formulations.'
         with self.assertRaises(ValueError):
@@ -90,6 +95,32 @@ class WordingTests(unittest.TestCase):
             self.assertNotIn('Invented task', result[key])
             self.assertIn('Testing three formulations', result[key])
             self.assertIn('€83,300', result[key])
+
+    def test_fallback_title_does_not_cut_off_the_project_description(self):
+        self.record.fields.extend([
+            SimpleNamespace(field='company.company_name', value='Steinbrücke Bau GmbH'),
+            SimpleNamespace(field='project.project_title', value=None),
+            SimpleNamespace(field='project.problem', value='The team wants to develop a repair mixture that gains strength quickly at low temperatures without needing external heating.'),
+        ])
+        view = {'title': 'The team wants to develop a repair mixture without',
+                'html': '<h1>Old</h1><table class="doc-wp"><tr><td>Old</td></tr></table>',
+                'markdown': '# Old\n\n## Qualifying R&D activities\n\nOld\n\n## Estimated eligible costs\n\nCosts'}
+        result = safe_fallback(view, self.record)
+        self.assertIn('without needing external heating', result['title'])
+        self.assertIn('Steinbrücke Bau GmbH', result['title'])
+        self.assertIn('without needing external heating', result['html'])
+
+    def test_long_fallback_title_uses_a_complete_generic_title(self):
+        self.record.fields.extend([
+            SimpleNamespace(field='company.company_name', value='Example GmbH'),
+            SimpleNamespace(field='project.project_title', value=None),
+            SimpleNamespace(field='project.problem', value='This project ' + 'describes a long technical objective ' * 20),
+        ])
+        view = {'title': 'A cut-off title',
+                'html': '<h1>Old</h1><table class="doc-wp"><tr><td>Old</td></tr></table>',
+                'markdown': '# Old\n\n## Qualifying R&D activities\n\nOld\n\n## Estimated eligible costs\n\nCosts'}
+        result = safe_fallback(view, self.record)
+        self.assertEqual(result['title'], 'Example GmbH — R&D project')
 
 
 if __name__ == '__main__':

@@ -65,6 +65,7 @@ const LEGACY_KEYS = {
 let fieldDefs = [];   // from /api/intake/fields
 let intake = null;    // the form being filled in (see newIntake)
 let liveExtractionAvailable = false;
+let reportCreationInProgress = false;
 
 function newIntake() {
   return {
@@ -536,20 +537,30 @@ async function downloadRecord() {
 }
 
 async function finishIntake() {
-  const record = await makeRecord();
-  if (!record) return;
-  if (!record.ready_for_report) { review(); alert('Confirm or correct the answers marked for checking first.'); return; }
-  const flat = legacyValues(record);
-  const draft = await reportFromEngine(record, flat);
-  if (!draft) return;
-  if (intake.editing) {
-    const changed = Object.keys(flat).some(k => String(flat[k] ?? '') !== String(intake.editing[k] ?? ''));
-    Object.assign(intake.editing, flat, {record, claudeRecord: intake.previous, extractionQA: intake.extractionQA, enquiryText: record.enquiry_text || '', html: draft.html, amount: draft.amount, qualityNotes: draft.qualityNotes, stale: false, fallback: draft.fallback});
-    save(); current = intake.editing; showReport(); return;
+  if (reportCreationInProgress) return;
+  reportCreationInProgress = true;
+  const button = document.getElementById('createReportButton');
+  const label = button ? button.textContent : '';
+  if (button) { button.disabled = true; button.textContent = 'Creating report…'; }
+  try {
+    const record = await makeRecord();
+    if (!record) return;
+    if (!record.ready_for_report) { review(); alert('Confirm or correct the answers marked for checking first.'); return; }
+    const flat = legacyValues(record);
+    const draft = await reportFromEngine(record, flat);
+    if (!draft) return;
+    if (intake.editing) {
+      Object.assign(intake.editing, flat, {record, claudeRecord: intake.previous, extractionQA: intake.extractionQA, enquiryText: record.enquiry_text || '', html: draft.html, amount: draft.amount, qualityNotes: draft.qualityNotes, stale: false, fallback: draft.fallback});
+      save(); current = intake.editing; showReport(); return;
+    }
+    const r = {id: crypto.randomUUID(), ...flat, record, claudeRecord: intake.previous, extractionQA: intake.extractionQA, enquiryText: record.enquiry_text || '',
+      status: 'New', date: new Date().toISOString().slice(0, 10), html: draft.html, amount: draft.amount, qualityNotes: draft.qualityNotes, fallback: draft.fallback};
+    reports.unshift(r); save(); current = r; showReport();
+  } finally {
+    reportCreationInProgress = false;
+    const currentButton = document.getElementById('createReportButton');
+    if (currentButton) { currentButton.disabled = false; currentButton.textContent = label || 'Create report'; }
   }
-  const r = {id: crypto.randomUUID(), ...flat, record, claudeRecord: intake.previous, extractionQA: intake.extractionQA, enquiryText: record.enquiry_text || '',
-    status: 'New', date: new Date().toISOString().slice(0, 10), html: draft.html, amount: draft.amount, qualityNotes: draft.qualityNotes, fallback: draft.fallback};
-  reports.unshift(r); save(); current = r; showReport();
 }
 
 async function reportFromEngine(record, flat) {
@@ -688,10 +699,20 @@ function review() {
     if (!fields.length) return '';
     return '<section class="panel review-values"><h2>'+esc(title)+'</h2><div class="review-values-grid">'+fields.map(f=>'<div class="review-value">'+ruleControl(f,{requirement:'review'})+'</div>').join('')+'</div></section>';
   }).join('');
-  app.innerHTML='<div class="crumb"><button class="link" onclick="backFromReview()">‹ Back to enquiry</button></div>'+steps(2)+'<h1>Review information</h1><p class="muted">Check the information from the enquiry and correct anything that is wrong.</p>'+['previous','scheme','general'].filter(k=>intake.errors[k]).map(k=>'<p class="field-error" role="alert">'+esc(intake.errors[k])+'</p>').join('')+(enquiryWarnings.length?'<div class="enquiry-check" role="status"><strong>Check the original enquiry</strong><ul>'+enquiryWarnings.map(w=>'<li>'+esc(w.replace(/^Unclear in the enquiry:\s*/, ''))+'</li>').join('')+'</ul></div>':'')+(checks?'<div class="confirm-all"><p class="review-attention">'+checks+' '+(checks===1?'answer needs':'answers need')+' an extra check.</p><button class="outline" type="button" onclick="confirmAllAnswers()">Confirm all checked answers</button></div>':'')+((record.enquiry_text || intake.enquiryText)?'<details class="panel original-enquiry"><summary>View original enquiry</summary><p style="white-space:pre-wrap">'+esc(record.enquiry_text || intake.enquiryText)+'</p></details>':'')+'<section class="panel review-values"><h2>Application</h2><div class="grid">'+countrySchemeInputs()+'</div></section>'+(sections || '<p class="notice">No information has been entered yet. Go back to the enquiry to add details.</p>')+'<div class="actions"><button class="outline" onclick="backFromReview()">Back</button><button class="outline" onclick="saveChecklist()">Save changes</button><button class="outline" onclick="downloadRecord()">Download JSON</button><button class="primary" onclick="finishIntake()">'+(intake.editing?'Save information':'Create report')+'</button></div>';
+  app.innerHTML='<div class="crumb"><button class="link" onclick="backFromReview()">‹ Back to enquiry</button></div>'+steps(2)+'<h1>Review information</h1><p class="muted">Check the information from the enquiry and correct anything that is wrong.</p>'+['previous','scheme','general'].filter(k=>intake.errors[k]).map(k=>'<p class="field-error" role="alert">'+esc(intake.errors[k])+'</p>').join('')+(enquiryWarnings.length?'<div class="enquiry-check" role="status"><strong>Check the original enquiry</strong><ul>'+enquiryWarnings.map(w=>'<li>'+esc(w.replace(/^Unclear in the enquiry:\s*/, ''))+'</li>').join('')+'</ul></div>':'')+(checks?'<div class="confirm-all"><p class="review-attention">'+checks+' '+(checks===1?'answer needs':'answers need')+' an extra check.</p><button class="outline" type="button" onclick="confirmAllAnswers()">Confirm all checked answers</button></div>':'')+((record.enquiry_text || intake.enquiryText)?'<details class="panel original-enquiry"><summary>View original enquiry</summary><p style="white-space:pre-wrap">'+esc(record.enquiry_text || intake.enquiryText)+'</p></details>':'')+'<section class="panel review-values"><h2>Application</h2><div class="grid">'+countrySchemeInputs()+'</div></section>'+(sections || '<p class="notice">No information has been entered yet. Go back to the enquiry to add details.</p>')+'<div class="actions"><button class="outline" onclick="backFromReview()">Back</button><button class="outline" onclick="saveChecklist()">Save changes</button><button class="outline" onclick="downloadRecord()">Download JSON</button><button id="createReportButton" class="primary" onclick="finishIntake()">'+(intake.editing?'Save information':'Create report')+'</button></div>';
 }
 
 function reportQualityNotes(report) {
   const notes = report.qualityNotes || [];
   return notes.length ? '<div class="panel"><div class="label">Check the draft</div><ul>' + notes.map(n => '<li>' + esc(n) + '</li>').join('') + '</ul></div>' : '';
+}
+
+function consultantNotesLink(report) {
+  return /class=["'][^"']*\bdoc-(?:consultant-)?notes\b/.test(report.html || '')
+    ? '<button class="outline" type="button" onclick="showConsultantNotes()">View consultant notes</button>' : '';
+}
+
+function showConsultantNotes() {
+  const heading = document.querySelector('#editor .doc-consultant-notes, #editor .doc-notes');
+  if (heading) { heading.scrollIntoView({behavior: 'smooth', block: 'start'}); heading.tabIndex = -1; heading.focus({preventScroll: true}); }
 }

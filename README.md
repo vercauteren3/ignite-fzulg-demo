@@ -65,6 +65,7 @@ By default the app stores records in `backend/data/records.sqlite3`. To keep usi
 ```bash
 .venv/bin/python -m pytest engine/tests
 PYTHONPATH="$PWD/backend" .venv/bin/python -m unittest discover -s backend/tests -p 'test_*.py'
+node --test ignite_frontend/tests/*.test.js
 ```
 
 This is a demo, not a production client-data system or tax advice. WBSO can be recorded but its calculation is not implemented. Do not commit API keys, `.env`, real enquiries, records or exports. The included fixtures are fictional; logos are for this private interview prototype.

@@ -61,6 +61,7 @@ class QATests(unittest.TestCase):
         instructions = call.call_args.args[0]
         self.assertIn('not necessarily a project partner', instructions)
         self.assertIn('does not establish a partner or rule partners out', instructions)
+        self.assertIn('Do not flag missing contact details', instructions)
 
 if __name__ == '__main__':
     unittest.main()

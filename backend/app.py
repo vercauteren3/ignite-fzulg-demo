@@ -94,7 +94,7 @@ class Handler(server.Handler):
                         view = safe_fallback(view, record)
                     except ValueError:
                         pass  # The warning remains visible even if the engine format has changed.
-                    quality_notes = ['The full report text could not be prepared. Review the draft against the enquiry.']
+                    quality_notes = ['A basic draft was prepared because the full text could not be generated. Review and edit it before downloading.']
             elif not view['held']:
                 # The deterministic draft should cite only the client's stated activities.
                 view = safe_fallback(view, record)

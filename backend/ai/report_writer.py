@@ -7,6 +7,7 @@ import html
 import json
 import os
 import re
+import unicodedata
 
 from pydantic import BaseModel, Field
 from ai.prompt_loader import load_agent_prompt
@@ -33,6 +34,13 @@ NUMBER_WORDS = re.compile(r'\b(?:zero|two|three|four|five|six|seven|eight|nine|t
 MONEY_OR_RATE = re.compile(r'€|\b(?:eur|euro|euros|percent|percentage)\b|%', re.I)
 
 
+def _normal_evidence(text):
+    """Normalize typography only; the same words and punctuation must still be present."""
+    replacements = {'’': "'", '‘': "'", '“': '"', '”': '"', '–': '-', '—': '-'}
+    text = unicodedata.normalize('NFKC', text).translate(str.maketrans(replacements))
+    return ' '.join(text.split()).lower()
+
+
 def reviewed_fields(record):
     return {f.field: str(f.value) for f in record.fields
             if f.field in FIELDS and f.value is not None and str(f.value).strip()}
@@ -51,7 +59,8 @@ def validate_wording(output, record):
     if len(output.title) > 160:
         raise ValueError('Title too long')
     for item in output.activities:
-        if item.field not in ACTIVITY_FIELDS or not item.evidence.strip() or item.evidence not in fields.get(item.field, ''):
+        if (item.field not in ACTIVITY_FIELDS or not item.evidence.strip()
+                or _normal_evidence(item.evidence) not in _normal_evidence(fields.get(item.field, ''))):
             raise ValueError('Activity evidence does not match the reviewed record')
     return output
 
@@ -122,8 +131,12 @@ def safe_fallback(view, record):
     activities = '<ul><li>' + text + '</li></ul>'
     result = dict(view)
     company = next((str(f.value) for f in record.fields if f.field == 'company.company_name' and f.value), '')
-    if company and view.get('title'):
-        result['title'] = company + ' — ' + view['title']
+    supplied_title = next((str(f.value).strip() for f in record.fields if f.field == 'project.project_title' and f.value), '')
+    problem = reviewed_fields(record).get('project.problem', '').strip()
+    first_sentence = re.split(r'(?<=[.!?])\s+', problem, maxsplit=1)[0].rstrip('.!? ')
+    project_title = supplied_title or (first_sentence if len(first_sentence) <= 180 else '') or 'R&D project'
+    if company:
+        result['title'] = company + ' — ' + project_title
     result['html'], count = re.subn(r'<table class="doc-wp">.*?</table>', lambda _: activities,
                                     view['html'], count=1, flags=re.S)
     if not count:
@@ -137,6 +150,11 @@ def safe_fallback(view, record):
     if company and business and problem:
         summary = (company + ' ' + business if business[:1].islower() else business).rstrip('. ')
         summary += '. ' + problem.strip()
+        novelty = fields.get('project.novelty', '').strip()
+        if novelty and novelty.casefold() not in summary.casefold():
+            if summary[-1] not in '.!?':
+                summary += '.'
+            summary += ' ' + novelty
         start, first, rest = result['html'].partition('<h2>1 Project summary</h2>')
         _, second, remaining = rest.partition('<h2>2 Technical uncertainty</h2>')
         if first and second:
