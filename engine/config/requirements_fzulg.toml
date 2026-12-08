@@ -1,0 +1,370 @@
+# What an FZulG claim (Germany) needs from the client, and where each rule comes from.
+#
+# Checked item by item against three primary texts (8 Dec 2026, see
+# engine/docs/RULES.md for the generated rule reference):
+#   BSFZ form overview  = BSFZ, "Kurzübersicht zum Antragsformular" (13 pages, PDF of 5 Aug 2025): every
+#                         question of the BSFZ portal. Pages below are its "Seite n von 13".
+#   BSFZ guide          = BSFZ, "Leitfaden zur Antragstellung", Stand 10.02.2026 (portal hints and checks).
+#   FZulG               = Forschungszulagengesetz, gesetze-im-internet.de, as last amended 22.12.2025.
+#   Ignite pages        = ignite-group.com/de-en/grants/forschungszulage/ and .../bsfz/ (principles only).
+#
+# Each requirement is checked against the intake record by fixed rules, no AI (requirements.py):
+#   kind       client (default): a fact from the client, held in record fields, read by Claude from the
+#              enquiry or typed by the analyst. filing: Ignite's own task when filing; no fields, never a gap.
+#   fields     record fields that supply it. missing -> "ask the client"; inferred and not confirmed ->
+#              "confirm"; otherwise covered.
+# Every requirement is saved in the record's `application` list with its status, answer and source.
+#   fails_when a rule the record can break outright: {field, in = [values]} or {field, before = "YYYY-MM"}.
+#   open_when  a value that answers the question but leaves work to do (e.g. no ELSTER certificate yet):
+#              {field, in = [values]} -> missing.
+#   when       "" always | contractor | equipment | cooperation | sme (from the record's values).
+#   stage      bsfz (the certificate) | finanzamt (the claim at the tax office, after the year ends).
+#   group      the part of the application it belongs to (notes and the page group by it).
+#   ask        the plain question or task for the consultant's to-do list (the notes).
+#   how        how the client supplies it: format, limit, what is not accepted.
+#   source     [key of [sources], page or paragraph].
+
+[sources]
+form = "BSFZ form overview"
+guide = "BSFZ guide"
+fzulg = "FZulG"
+ignite_fzulg = "Ignite FZulG page"
+ignite_bsfz = "Ignite BSFZ page"
+
+# --- eligibility: rules the record can break --------------------------------------------------------------
+
+[[requirement]]
+id = "taxable"
+group = "Eligibility"
+label = "Liable to tax in Germany"
+ask = "Is the company liable to tax in Germany (corporation or income tax)?"
+how = "subject to income or corporation tax, with farming, business or self-employed income, and not tax-exempt"
+source = ["fzulg", "§ 1(1)"]
+fields = ["company.taxable_in_germany"]
+fails_when = { field = "company.taxable_in_germany", in = ["no"] }
+
+[[requirement]]
+id = "own_rnd"
+group = "Eligibility"
+label = "R&D done for the company itself"
+ask = "Is the R&D done for the company itself, and not ordered by another company?"
+how = "work done on another company's behalf cannot be claimed; the client who commissioned it claims"
+source = ["guide", "p. 4"]
+fields = ["project.project_type"]
+fails_when = { field = "project.project_type", in = ["contract_research_for_others"] }
+
+[[requirement]]
+id = "start_after_2020"
+group = "Eligibility"
+label = "Project begun after 1 January 2020"
+ask = "When did the project start? It must be after 1 January 2020."
+how = "work started, or the contract placed, after 1 January 2020"
+source = ["fzulg", "§ 8; BSFZ guide p. 3"]
+fields = ["project.project_start"]
+fails_when = { field = "project.project_start", before = "2020-01" }
+
+# --- company and portal access (BSFZ) ----------------------------------------------------------------
+
+[[requirement]]
+id = "elster"
+group = "Company"
+label = "ELSTER organisation certificate and portal account"
+ask = "Does the company have an ELSTER organisation certificate? If not, apply now: it takes time."
+how = "the certificate logs the company in and pulls name, address, tax number, tax office and register data; an authorised person with name, email and phone; apply early"
+source = ["form", "p. 4"]
+fields = ["company.elster_certificate"]
+open_when = { field = "company.elster_certificate", in = ["no"] }  # no certificate yet: apply early
+
+[[requirement]]
+id = "company_details"
+group = "Company"
+label = "Industry, legal form and legal representative"
+ask = "The company's industry, legal form and legal representative."
+how = "Wirtschaftszweig, Rechtsform and gesetzlicher Vertreter (tax ID optional)"
+source = ["form", "p. 4"]
+fields = ["company.industry", "company.legal_form"]
+
+[[requirement]]
+id = "linked_companies"
+group = "Company"
+label = "Linked companies (§ 290 HGB)"
+ask = "Is the company part of a group? Name the other German group companies."
+how = "each German one with name, address, legal form, tax office state and tax number, even if it does not apply; say whether any apply for the same year (they share the cap)"
+source = ["form", "pp. 5, 7; FZulG § 3(6), § 5(2)"]
+fields = ["company.linked_companies"]
+
+[[requirement]]
+id = "company_figures"
+group = "Company"
+label = "Figures for the last 3 closed financial years"
+ask = "Staff, R&D staff, revenue and R&D spending for each of the last 3 closed years."
+how = "single company or group; provisional or not; start and end; staff and R&D staff (FTE); revenue; internal R&D (personnel, material and investment); R&D contracts inside and outside the EU/EEA; other public R&D funding last year (federal, state, EU) and its total"
+source = ["form", "pp. 5-6"]
+fields = ["company.figures_3_years"]
+
+[[requirement]]
+id = "confirmations"
+group = "Company"
+label = "General confirmations (Belehrungen)"
+ask = "Tick the legal confirmations in the portal (e.g. not a company in difficulty)."
+how = "entitlement, start after 2020, not an undertaking in difficulty, no unpaid EU aid recovery, contract-research conditions, record keeping"
+source = ["form", "p. 7; FZulG § 9(2)-(4)"]
+fields = []
+kind = "filing"
+
+# --- the project (BSFZ) ------------------------------------------------------------------------------
+
+[[requirement]]
+id = "title"
+group = "Project"
+label = "Project title"
+ask = "A clear project title: up to 200 characters, no internal abbreviations."
+how = "at most 200 characters, meaningful, no internal abbreviations"
+source = ["form", "p. 7; BSFZ guide p. 2"]
+fields = ["project.project_title"]
+
+[[requirement]]
+id = "period"
+group = "Project"
+label = "Project period"
+ask = "The start and end month of the whole project."
+how = "the whole planned period, start and end as MM.JJJJ; a certificate covers past years, the current year and at most 3 full years ahead"
+source = ["form", "p. 7; BSFZ guide p. 3"]
+fields = ["project.project_start", "project.project_end"]
+
+[[requirement]]
+id = "resubmission"
+group = "Project"
+label = "Earlier BSFZ decision on this project"
+ask = "Has the BSFZ assessed this project before? If so, its project ID and what changed."
+how = "if it replaces one: the old project ID and the reasons, with the changes marked"
+source = ["form", "p. 7; BSFZ guide pp. 2-3"]
+fields = ["project.earlier_bsfz_decision"]
+
+[[requirement]]
+id = "research_field"
+group = "Project"
+label = "Research field (Forschungszweig) and subcategory"
+ask = "The project's technical field (not the company's industry)."
+how = "by the project's technical focus, not the company's industry"
+source = ["form", "p. 7; BSFZ guide p. 3"]
+fields = ["project.technical_field"]
+
+[[requirement]]
+id = "form_of_work"
+group = "Project"
+label = "Form of work"
+ask = "Is the work done in-house, by a contractor, with partners, or a mix?"
+how = "in-house, commissioned (partly or fully) and/or cooperation; at least one yes"
+source = ["form", "p. 7"]
+fields = ["project.project_type", "funding_scan.collaboration"]
+
+[[requirement]]
+id = "goal"
+group = "Project"
+label = "Goal and problem (question a)"
+ask = "Which technical problem does the project solve?"
+how = "at most 1,500 characters; one clearly defined project; concrete technical terms; no company goals or economic interest"
+source = ["form", "p. 9; BSFZ guide pp. 1, 7"]
+fields = ["project.problem"]
+
+[[requirement]]
+id = "novelty"
+group = "Project"
+label = "What is new against the state of the art (question b)"
+ask = "What is new compared with existing products or methods, and not only new to the company?"
+how = "at most 500 characters; how the result differs from what is established in the industry"
+source = ["form", "p. 9; BSFZ guide p. 8"]
+fields = ["project.novelty"]
+
+[[requirement]]
+id = "work"
+group = "Project"
+label = "The work to be done (question c)"
+ask = "How is the work done: methods, tests, prototypes?"
+how = "at most 1,000 characters; methods and the route to a solution, tied to the goal; a list of general work packages is not enough"
+source = ["form", "p. 9; BSFZ guide p. 8"]
+fields = ["project.approach"]
+
+[[requirement]]
+id = "uncertainty"
+group = "Project"
+label = "Uncertainties and where the approach could fail (question e)"
+ask = "What was technically unknown at the start, and why could it fail?"
+how = "at most 1,000 characters; concrete technical reasons; not 'the goal may not be reached' and not economic risk"
+source = ["form", "p. 9; BSFZ guide p. 9"]
+fields = ["project.uncertainty"]
+
+[[requirement]]
+id = "criteria"
+group = "Project"
+label = "Measurable success criteria"
+ask = "Which measurable targets show success (e.g. accuracy, speed, cost, energy use)?"
+how = "the targets the results are compared with, e.g. accuracy, speed, cost or energy use"
+source = ["fzulg", "§ 2(3)"]
+fields = ["project.success_criteria"]
+
+[[requirement]]
+id = "not_routine"
+group = "Project"
+label = "Where routine work ends"
+ask = "Which existing solutions did you look at, and why don't they solve the problem?"
+how = "what existing knowledge and routine development cannot settle"
+source = ["ignite_bsfz", "'How the procedure works in practice'; FZulG § 2(2)"]
+fields = ["project.beyond_routine"]
+
+[[requirement]]
+id = "work_plan"
+group = "Project"
+label = "Work plan (mandatory)"
+ask = "Work packages with start and end month, who does them, and person-months."
+how = "per work package: short title, start and end MM.JJJJ within the project period, who does it (every contractor at least once), person-months"
+source = ["form", "p. 9; BSFZ guide p. 15"]
+fields = ["project.work_plan"]
+
+[[requirement]]
+id = "horizon_keywords"
+group = "Project"
+label = "Exploitation horizon and keywords"
+ask = "When can the results be used (under 1 year, or 1-5 years)? At least 3 technical keywords."
+how = "scientific only, 1-5 years or under 1 year; at least 3 keywords in the industry's terms"
+source = ["form", "p. 9; BSFZ guide p. 10"]
+fields = ["project.horizon_keywords"]
+
+[[requirement]]
+id = "german"
+group = "Project"
+label = "All texts in German"
+ask = "Write all texts in German: English text is not considered."
+how = "descriptions, work plans and attachments in other languages are not considered; at most 4,000 characters in total (plus 500 per contractor); optional: up to 2 PDF drawings, no extra text"
+source = ["guide", "pp. 1, 7, 9"]
+fields = []
+kind = "filing"
+
+# --- contractors, partners, equipment (BSFZ) ------------------------------------------------------------
+
+[[requirement]]
+id = "contractor_work"
+group = "Contractors, partners and equipment"
+label = "What the contractor does (question d)"
+ask = "What exactly does the contractor do, and why is it R&D, not routine work?"
+how = "at most 500 characters per contractor; mainly R&D; not production to spec, routine measurement, routine services or buying goods"
+source = ["form", "p. 9; BSFZ guide p. 8"]
+fields = ["costs.contractor"]
+when = "contractor"
+
+[[requirement]]
+id = "contractor_details"
+group = "Contractors, partners and equipment"
+label = "Contractor details"
+ask = "The contractor's name, type, country, address and contract cost per year."
+how = "type (company, linked company, research institute, university, unknown), name, country (if German: state, tax number), legal form, address, contract costs per year; management in the EU/EEA"
+source = ["form", "p. 8; FZulG § 2(5)"]
+fields = ["costs.contractor", "costs.contractor_details"]
+when = "contractor"
+
+[[requirement]]
+id = "cooperation"
+group = "Contractors, partners and equipment"
+label = "Cooperation partners and the overall goal"
+ask = "Who are the partners, and what is the joint goal?"
+how = "per partner: type, name, country, legal form, address; the cooperation's overall goal (500 characters); questions a-e then cover only the company's own part"
+source = ["form", "pp. 8, 10"]
+fields = ["project.partners"]
+when = "cooperation"
+
+[[requirement]]
+id = "equipment_only"
+group = "Contractors, partners and equipment"
+label = "Equipment used only in-house for this project"
+ask = "Is the equipment used only for this project, and bought after March 2024?"
+how = "confirmation per item; bought or made after 27 March 2024; movable, depreciable, over EUR 800 each; not rented, not software"
+source = ["form", "p. 11; BSFZ guide p. 16; FZulG § 3(3a)"]
+fields = ["costs.equipment_project_only"]
+when = "equipment"
+fails_when = { field = "project.project_start", before = "2024-03" }
+
+[[requirement]]
+id = "equipment_details"
+group = "Contractors, partners and equipment"
+label = "Equipment details"
+ask = "Per item: name, maker, model, purchase year, cost and why it is needed."
+how = "per item: name, maker, model (100 characters each), quantity, purchase year, cost each, why it is needed (500 characters), the work packages that use it"
+source = ["form", "p. 11; BSFZ guide pp. 17-18"]
+fields = ["costs.equipment", "costs.equipment_details"]
+when = "equipment"
+
+# --- money (BSFZ) ---------------------------------------------------------------------------------------
+
+[[requirement]]
+id = "financial_frame"
+group = "Costs and funding"
+label = "Costs and person-months per calendar year"
+ask = "Staff costs, person-months and other costs per year, matching the work plan."
+how = "personnel costs; person-months (scientific, technical, other staff), matching the work plan; material and other R&D costs; contract costs inside and outside the EU/EEA; planned figures are allowed"
+source = ["form", "p. 12; BSFZ guide pp. 20-22"]
+fields = ["team.team_size", "team.time_share_pct", "costs.personnel_costs_eur", "costs.cost_year"]
+
+[[requirement]]
+id = "other_funding"
+group = "Costs and funding"
+label = "Other public funding for this project"
+ask = "Does the project get any other public funding?"
+how = "yes or no; if yes, the personnel and contract costs it covers; those costs are left out of the claim"
+source = ["form", "p. 12; FZulG § 7"]
+fields = ["costs.other_public_funding"]
+
+[[requirement]]
+id = "advisor"
+group = "Costs and funding"
+label = "Ignite declared as paid advisor"
+ask = "Name Ignite as the paid advisor in the application."
+how = "names of the advisers, and the firm's name, legal form and address; required even if paid only on success"
+source = ["form", "p. 12"]
+fields = []
+kind = "filing"
+
+[[requirement]]
+id = "closing"
+group = "Costs and funding"
+label = "Closing declarations"
+ask = "Answer the closing declarations: outside reviewers, EU de-minimis aid."
+how = "whether the company objects to external reviewers (§ 4(3) FZulBV); confirmation of the De-minimis regulation (EC) 1407/2013"
+source = ["form", "p. 13"]
+fields = []
+kind = "filing"
+
+# --- the claim at the tax office (Finanzamt), after the certificate -------------------------------------
+
+[[requirement]]
+id = "fa_application"
+group = "Tax office"
+label = "Claim at the tax office"
+ask = "After the year ends, claim the actual costs at the tax office through ELSTER."
+how = "after the financial year ends, as an ELSTER data set; projects and actual costs precise enough to verify; confirm the certified facts have not changed"
+source = ["fzulg", "§ 5(1)-(3); BSFZ guide p. 20"]
+fields = []
+kind = "filing"
+stage = "finanzamt"
+
+[[requirement]]
+id = "fa_sme"
+group = "Tax office"
+label = "SME increase applied for"
+ask = "Apply for the SME rate (35%), after the full SME test including group companies."
+how = "the extra 10 points must be requested; SME per EU definition (staff, revenue or balance sheet, linked and partner companies)"
+source = ["fzulg", "§ 4(1)"]
+fields = ["company.employees", "company.annual_revenue_eur", "company.linked_companies"]
+stage = "finanzamt"
+when = "sme"
+
+[[requirement]]
+id = "fa_records"
+group = "Tax office"
+label = "Time records and payroll"
+ask = "Keep time records of R&D hours per person, and payroll, from the start."
+how = "R&D hours per person, kept from the start; wages subject to wage tax plus the employer's statutory social contributions (§ 3 Nr. 62 EStG)"
+source = ["fzulg", "§ 3(1); Ignite FZulG page"]
+fields = ["team.time_records"]
+fails_when = { field = "team.time_records", in = ["no"] }
+stage = "finanzamt"

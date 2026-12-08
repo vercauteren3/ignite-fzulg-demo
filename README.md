@@ -1,12 +1,44 @@
 # FZulG enquiry-to-report prototype
 
-A local prototype for the Ignite Stage III FDE challenge. It turns a fictional client enquiry or manually entered information into a reviewable record and an editable first draft for a German R&D tax incentive. It combines model-assisted extraction and narrative drafting with deterministic eligibility checks and calculations. The consultant remains responsible for confirming the record and report.
+A local demo that helps an advisor turn a client enquiry into a structured record and an editable first draft for a German R&D tax incentive. The advisor reviews the facts and the report; the estimate follows the challenge's simplified rules.
 
-## Structure
+## Project layout
 
-- `ignite_reports_ui/` — browser interface, local API, OpenAI extraction and feedback-only QA passes.
-- `08_stage3_challenge/fzulg-draft/` — schema, rules, calculation, report and PDF engine; fixtures and tests.
-- The saved SQLite database and browser-local report data are local runtime data, not part of this repository.
+```text
+ignite_frontend/               Pages, JavaScript, styling and fictional examples
+
+backend/
+  app.py                     Start the local app; connect the API and AI workflow
+  http_api.py                Record, report and download endpoints
+  ai/
+    extract.py               Read an enquiry with an LLM
+    review.py                Review extraction/report and return feedback
+    report_writer.py         Draft narrative from the reviewed record
+  tests/                     Tests for the AI workflow
+
+engine/
+  config/                    Extraction prompt and deterministic scheme rules
+  src/fzulg_draft/
+    ai/                      Extraction response schema and provider adapter
+    records/                 JSON record, intake validation and storage
+    rules/                   Eligibility screening, requirements and calculations
+    reports/                 Report content, formatting and PDF export
+    samples/                 Fictional examples
+    web/                     Earlier engine interface, retained for compatibility
+  tests/                     Tests of the record, rules and report engine
+  docs/                      Rule and storage documentation
+```
+
+The engine also retains a small CLI and browser artifact for the existing tests. The main demo uses `ignite_frontend/` and `backend/`.
+
+## How it works
+
+1. The advisor pastes an enquiry or enters information manually.
+2. With live AI enabled, the extractor proposes values and a separate reviewer checks them. The advisor confirms or corrects the structured record.
+3. Deterministic code screens the project and calculates indicative costs and the tax credit. The AI writer drafts project wording from the reviewed record; a reviewer can give it feedback.
+4. The advisor edits and downloads the report. Records are stored locally in SQLite; browser edits are stored in the browser.
+
+Reviewers can miss errors. A matched quote or number does not prove a claim is correct in context. The consultant must check the enquiry, record, report and applicable rules.
 
 ## Run locally
 
@@ -14,26 +46,24 @@ Requires Python 3.11 or later. From the repository root:
 
 ```bash
 python3 -m venv .venv
-.venv/bin/python -m pip install -e '08_stage3_challenge/fzulg-draft[dev]' openai
+.venv/bin/python -m pip install -e './engine[dev]' openai
 ```
 
-To enable live OpenAI extraction and narrative generation, set `OPENAI_API_KEY` as an environment variable in your terminal, using your own key. Do not commit the key or paste it into the app. Then run:
+Set `OPENAI_API_KEY` in your terminal or secret manager for live OpenAI extraction and writing. Do not commit the key or paste it into the app. Then run:
 
 ```bash
-IGNITE_EXTRACTION_PROVIDER=openai IGNITE_PORT=8768 .venv/bin/python ignite_reports_ui/live_server.py
+IGNITE_EXTRACTION_PROVIDER=openai IGNITE_PORT=8768 .venv/bin/python backend/app.py
 ```
 
-Open http://127.0.0.1:8768. The fictional Musterfeld example has a recorded extraction and can be used without a live provider; manual entry is also available. Live extraction sends the enquiry to the configured provider and can incur API charges. The server must be restarted after code or environment changes.
+Open http://127.0.0.1:8768. The fictional Musterfeld example uses a recorded extraction; manual entry is also available without a key. Live AI sends the relevant enquiry or reviewed fields to the provider and can incur API charges. Restart the server after changing code or environment variables.
+
+By default the app stores records in `backend/data/records.sqlite3`. To keep using a database from an older checkout, set `IGNITE_RECORDS_DB` to its absolute path before starting the server; records are not automatically moved between checkouts. Keep that database private and backed up separately.
 
 ## Tests
 
 ```bash
-.venv/bin/python -m pytest 08_stage3_challenge/fzulg-draft/tests
-.venv/bin/python -m unittest discover -s ignite_reports_ui -p 'test_live_*.py'
+.venv/bin/python -m pytest engine/tests
+PYTHONPATH="$PWD/backend" .venv/bin/python -m unittest discover -s backend/tests -p 'test_live_*.py'
 ```
 
-## Limits
-
-This is a demo, not a production client-data system or tax advice. The financial logic implements the exercise's simplified rules; verify eligibility, SME status, figures and current law independently. An AI reviewer can miss unsupported statements, and source-number matching does not prove a claim is correct in context. Some generated activity descriptions can be brief and may need editing. If the AI wording fails a check, the interface labels its template fallback. WBSO is available for recording information but its calculation is not implemented.
-
-Do not commit real enquiries, records, exports, API keys or `.env` files. The repository fixtures are fictional. Logos are included for the private interview prototype and should not be used to imply endorsement.
+This is a demo, not a production client-data system or tax advice. WBSO can be recorded but its calculation is not implemented. Do not commit API keys, `.env`, real enquiries, records or exports. The included fixtures are fictional; logos are for this private interview prototype.
