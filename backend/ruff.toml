@@ -1,0 +1,11 @@
+# The backend follows the engine's lint rules, with these exceptions:
+extend = "../engine/pyproject.toml"
+src = [".", "../engine/src"]
+
+[lint.per-file-ignores]
+# http.server needs do_GET / do_POST; the request routers are one branch per endpoint.
+"*.py" = ["N802", "PLR0912", "PLR0915"]
+# The AI providers are optional packages, imported only when a live call is made.
+"ai/*.py" = ["PLC0415"]
+# The engine is put on sys.path before it is imported, so the backend runs from a plain checkout.
+"http_api.py" = ["E402"]

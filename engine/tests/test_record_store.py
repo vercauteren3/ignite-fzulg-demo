@@ -1,4 +1,4 @@
-"""The record store: every record and every report is added, never changed or deleted (Lucas, 8 Dec)."""
+"""The record store: every record and every report is added, never changed or deleted."""
 
 from __future__ import annotations
 

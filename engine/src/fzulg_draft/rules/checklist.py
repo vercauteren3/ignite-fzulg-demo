@@ -10,9 +10,9 @@ from datetime import date
 
 from fzulg_draft.records.enquiry import Enquiry, YesNoUnknown
 from fzulg_draft.records.result_types import ChecklistItem, CostEstimate
+from fzulg_draft.reports.text_helpers import month_year, plain_number, year_list
 from fzulg_draft.rules.rules_loader import Settings
 from fzulg_draft.rules.tax_credit import format_eur
-from fzulg_draft.reports.text_helpers import month_year, plain_number, year_list
 
 OVERHEAD_FROM = date(2026, 1, 1)  # FZulG § 3(3b): projects begun after 31 December 2025
 

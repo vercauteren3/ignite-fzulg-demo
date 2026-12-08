@@ -1,5 +1,5 @@
 """The report document and its PDF: the same template every time, at most 4 pages: 2 for the application,
-up to 2 for the consultant notes (Lucas, 8 Dec)."""
+up to 2 for the consultant notes."""
 
 from __future__ import annotations
 
@@ -8,10 +8,10 @@ from datetime import UTC, date, datetime
 
 from reportlab.platypus import PageBreak
 
-from fzulg_draft.reports.application_draft import build_draft
 from fzulg_draft.records.enquiry import Enquiry
 from fzulg_draft.records.extraction_result import ReviewStatus
 from fzulg_draft.records.intake import IntakeForm, extract_sample, record_from_form
+from fzulg_draft.reports.application_draft import build_draft
 from fzulg_draft.reports.pdf_export import MAX_PAGES, _flowables, parse, to_pdf
 from fzulg_draft.reports.record_report import report_from_record
 from fzulg_draft.reports.report_document import NOTES_TITLE, document_html
@@ -60,7 +60,7 @@ def test_the_notes_page_holds_only_what_to_verify_and_ask(
     notes = document_html(build_draft(musterfeld, settings, today=today)).split(NOTES_TITLE)[1]
     for part in ("Ignite does when filing", "Check the estimate", "€110,250", "time records"):
         assert part in notes, part
-    for extra in ("Confidence", "“", "Screen result"):  # the brief asks for the bare minimum (Lucas, 8 Dec)
+    for extra in ("Confidence", "“", "Screen result"):  # the brief asks for the bare minimum
         assert extra not in notes, extra
 
 
@@ -125,7 +125,7 @@ def test_editor_html_is_read_as_the_consultant_left_it() -> None:
     assert to_pdf("<p>a &amp; b &lt;c&gt;</p>").pdf.startswith(b"%PDF")
 
 
-# --- content review 8 Dec (build/2026-12-08_report_content_review.md) ---------------------------------
+# --- content review ---------------------------------------------------------------------------------
 
 
 def _application() -> str:
@@ -173,7 +173,7 @@ NOTE_GROUPS = (  # Strengthen the draft appears only when the draft has gaps no 
 
 
 def test_the_notes_are_a_plain_to_do_list_before_filing() -> None:
-    """Lucas, 8 Dec: no internal banner, a short clear summary, item + plain English how, no sources."""
+    """No internal banner, a short clear summary, item + plain English how, no sources."""
     notes = _notes_part()
     assert "Remove this page" not in notes
     for technical in (
@@ -237,7 +237,7 @@ def test_ask_the_client_is_split_into_short_groups() -> None:
 
 
 def test_the_notes_use_the_reports_own_tables() -> None:
-    """Lucas, 8 Dec: the notes should look like the report, not like a different document."""
+    """The notes look like the report, not like a different document."""
     notes = _notes_part()
     assert "<ul>" not in notes and "<li>" not in notes
     for title in ("Ask the client", "Check the estimate", "Ignite does when filing",

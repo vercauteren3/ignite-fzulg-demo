@@ -10,8 +10,8 @@ from decimal import ROUND_HALF_UP, Decimal
 
 from fzulg_draft.records.enquiry import Enquiry, YesNoUnknown
 from fzulg_draft.records.result_types import CostEstimate, CostLine
-from fzulg_draft.rules.rules_loader import CostRules
 from fzulg_draft.reports.text_helpers import format_pct
+from fzulg_draft.rules.rules_loader import CostRules
 
 CENT = Decimal("0.01")
 FULL = Decimal(1)

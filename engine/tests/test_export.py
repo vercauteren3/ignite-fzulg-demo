@@ -7,8 +7,8 @@ from io import BytesIO
 import docx
 
 from fzulg_draft.records.enquiry import Enquiry
-from fzulg_draft.reports.export import to_docx, to_markdown
 from fzulg_draft.records.result_types import SECTION_TITLES, ChecklistItem, Draft, Evidence, Section, Status
+from fzulg_draft.reports.export import to_docx, to_markdown
 from fzulg_draft.rules.rnd_screen import screen_enquiry
 from fzulg_draft.rules.rules_loader import Settings
 from fzulg_draft.rules.tax_credit import estimate_costs

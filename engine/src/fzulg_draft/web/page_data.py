@@ -15,12 +15,12 @@ from typing import Any
 
 from fzulg_draft.records.database import StoredEnquiry
 from fzulg_draft.records.enquiry import MAX_YEARS_BACK, TEXT_FIELDS, validate_enquiry
-from fzulg_draft.reports.export import Table, activity_line, cost_table, unique_evidence
 from fzulg_draft.records.result_types import VERDICT_LABELS, Draft, Evidence, Section, Status, Verdict
-from fzulg_draft.rules.rules_loader import CostRules
-from fzulg_draft.samples import load_sample
-from fzulg_draft.rules.tax_credit import format_eur
+from fzulg_draft.reports.export import Table, activity_line, cost_table, unique_evidence
 from fzulg_draft.reports.text_helpers import MONTHS, format_pct, year_list
+from fzulg_draft.rules.rules_loader import CostRules
+from fzulg_draft.rules.tax_credit import format_eur
+from fzulg_draft.samples import load_sample
 from fzulg_draft.web.form_input import enquiry_to_form
 
 # Colour tone per rating and verdict. Each chip also shows its text label: colour is never the only signal.

@@ -6,7 +6,13 @@ import pytest
 
 from fzulg_draft.records.extraction_check import sanity_warnings
 from fzulg_draft.records.extraction_result import ReviewStatus
-from fzulg_draft.records.intake import IntakeError, IntakeForm, extract_sample, intake_fields, record_from_form
+from fzulg_draft.records.intake import (
+    IntakeError,
+    IntakeForm,
+    extract_sample,
+    intake_fields,
+    record_from_form,
+)
 from fzulg_draft.samples import load_sample_text
 
 WHEN = datetime(2026, 12, 8, 15, 0, tzinfo=UTC)

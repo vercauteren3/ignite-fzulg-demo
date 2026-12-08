@@ -1,5 +1,4 @@
-"""What the BSFZ application needs, checked against the intake record by fixed rules (Lucas, 8 Dec:
-"more rule based and deterministic instead of LLM guessing")."""
+"""What the BSFZ application needs, checked against the intake record by fixed rules, not by an LLM."""
 
 from __future__ import annotations
 
@@ -90,8 +89,7 @@ def test_contractor_and_equipment_rules_apply_only_with_those_costs() -> None:
     assert not ids & {"contractor_work", "contractor_details", "equipment_only", "equipment_details"}
 
 
-# --- the record's JSON holds the whole application (Lucas, 8 Dec: "everything in the json format needs to
-# give answer to all things necessary for application and flag if its not in yet"). Every client fact is a
+# --- the record's JSON holds the whole application and flags what is not in yet. Every client fact is a
 # record field; Ignite's own filing tasks are a checklist, never a gap. -----------------------------------
 
 
@@ -179,7 +177,7 @@ def _form(claude, **extra):  # type: ignore[no-untyped-def]
 
 
 def test_docs_rules_md_is_written_from_the_rule_files() -> None:
-    """docs/RULES.md lists every rule with its source; regenerate with `python -m fzulg_draft.rules.rules_doc`."""
+    """docs/RULES.md lists every rule with its source (`python -m fzulg_draft.rules.rules_doc`)."""
     from pathlib import Path  # noqa: PLC0415
 
     from fzulg_draft.rules.rules_doc import render  # noqa: PLC0415

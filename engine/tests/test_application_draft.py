@@ -8,10 +8,10 @@ from collections.abc import Callable
 from datetime import date
 from pathlib import Path
 
-from fzulg_draft.reports.application_draft import TEMPLATES, build_draft, make_title
 from fzulg_draft.records.enquiry import Enquiry
-from fzulg_draft.reports.export import to_markdown
 from fzulg_draft.records.result_types import Draft, Section, Status
+from fzulg_draft.reports.application_draft import TEMPLATES, build_draft, make_title
+from fzulg_draft.reports.export import to_markdown
 from fzulg_draft.rules.rules_loader import Settings
 
 Make = Callable[..., Enquiry]
@@ -141,7 +141,7 @@ def test_golden_sample_draft(musterfeld: Enquiry, settings: Settings, today: dat
     assert markdown == GOLDEN.read_text(encoding="utf-8")
 
 
-# --- application language: the client's words, rephrased only by fixed rules (8 Dec, Lucas) -------------
+# --- application language: the client's words, rephrased only by fixed rules --------------------------
 
 
 def test_uncertainty_reads_as_an_application_not_a_quote(

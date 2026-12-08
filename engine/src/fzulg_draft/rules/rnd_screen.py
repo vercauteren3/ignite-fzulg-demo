@@ -8,8 +8,8 @@ from __future__ import annotations
 
 from fzulg_draft.records.enquiry import Enquiry, YesNoUnknown
 from fzulg_draft.records.result_types import CriterionResult, Evidence, Screen, Status, Verdict
-from fzulg_draft.rules.rules_loader import ScreenRules
 from fzulg_draft.reports.text_helpers import collect_evidence
+from fzulg_draft.rules.rules_loader import ScreenRules
 
 UNCERTAINTY_FIELDS = ("uncertainty", "problem")
 APPROACH_FIELDS = ("approach", "uncertainty")

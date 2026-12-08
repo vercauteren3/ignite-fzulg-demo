@@ -24,13 +24,13 @@ from typing import Any
 
 from pydantic import ValidationError
 
-from fzulg_draft.reports.application_draft import build_draft
 from fzulg_draft.records.enquiry import Enquiry, YesNoUnknown, validate_enquiry
-from fzulg_draft.reports.export import Block, Bullets, Heading, Paragraph, blocks_markdown, draft_blocks
 from fzulg_draft.records.extraction_result import ExtractionResult, ReviewField
 from fzulg_draft.records.field_guide import show_choice
-from fzulg_draft.reports.report_document import document_html
 from fzulg_draft.records.result_types import VERDICT_LABELS, Draft
+from fzulg_draft.reports.application_draft import build_draft
+from fzulg_draft.reports.export import Block, Bullets, Heading, Paragraph, blocks_markdown, draft_blocks
+from fzulg_draft.reports.report_document import document_html
 from fzulg_draft.rules.rules_loader import Settings, load_settings
 from fzulg_draft.rules.tax_credit import format_eur
 

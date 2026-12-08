@@ -15,7 +15,6 @@ from io import BytesIO
 
 import docx
 
-from fzulg_draft.reports.phrasing import in_this_project
 from fzulg_draft.records.result_types import (
     STATUS_LABELS,
     VERDICT_LABELS,
@@ -25,8 +24,9 @@ from fzulg_draft.records.result_types import (
     Evidence,
     Section,
 )
-from fzulg_draft.rules.tax_credit import format_eur
+from fzulg_draft.reports.phrasing import in_this_project
 from fzulg_draft.reports.text_helpers import format_pct, year_list
+from fzulg_draft.rules.tax_credit import format_eur
 
 DRAFT_NOTICE = "FIRST DRAFT: for consultant review"
 

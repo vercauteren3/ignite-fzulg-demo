@@ -3,6 +3,5 @@
   "created_at": "2026-12-08T16:47:20+00:00",
   "prompt_sha256": "e27a5d73565ef4261f2ced59149dfc5dfe774c7a44884fcc6558be829f65dc52",
   "schema_sha256": "28f65d7c4bd27d8b33903f65ead65afe7576b5b65342f7affa9765a015b9a260",
-  "how": "A fresh Claude Opus 5.5 instance got only the extraction prompt, the JSON schema and the sample enquiry (no API key). Run 1 of 3; all 3 agreed on every value (quotes and line breaks differ).",
-  "source_file": "08_stage3_challenge/build/test_run/extraction_runs_2026-12-08_v5_rules/run1.json"
+  "how": "A fresh Claude Opus 5.5 instance got only the extraction prompt, the JSON schema and the sample enquiry (no API key). Run 1 of 3; all 3 agreed on every value (quotes and line breaks differ)."
 }

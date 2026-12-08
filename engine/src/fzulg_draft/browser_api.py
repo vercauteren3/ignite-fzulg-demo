@@ -15,10 +15,10 @@ from datetime import UTC, date, datetime, time
 from functools import cache
 from typing import Any
 
-from fzulg_draft.reports.application_draft import build_draft
 from fzulg_draft.records.enquiry import MAX_YEARS_BACK
-from fzulg_draft.reports.export import to_docx, to_markdown
 from fzulg_draft.records.result_types import STATUS_LABELS, VERDICT_LABELS, Draft
+from fzulg_draft.reports.application_draft import build_draft
+from fzulg_draft.reports.export import to_docx, to_markdown
 from fzulg_draft.rules.rules_loader import Settings, load_settings
 from fzulg_draft.web.form_input import parse_form
 from fzulg_draft.web.page_data import (

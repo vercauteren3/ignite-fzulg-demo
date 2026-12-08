@@ -1,4 +1,4 @@
-"""Findings of the intake code review (8 Dec): each test pins one fixed problem."""
+"""Findings of the intake code review: each test pins one fixed problem."""
 
 from __future__ import annotations
 

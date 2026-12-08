@@ -21,11 +21,11 @@ from jinja2 import Environment, FileSystemLoader, StrictUndefined
 from starlette.datastructures import FormData
 from starlette.exceptions import HTTPException
 
-from fzulg_draft.reports.application_draft import build_draft
 from fzulg_draft.records.database import EnquiryStore, StoredEnquiry
 from fzulg_draft.records.enquiry import MAX_YEARS_BACK, Enquiry
-from fzulg_draft.reports.export import to_docx, to_markdown
 from fzulg_draft.records.result_types import STATUS_LABELS, VERDICT_LABELS, Draft
+from fzulg_draft.reports.application_draft import build_draft
+from fzulg_draft.reports.export import to_docx, to_markdown
 from fzulg_draft.rules.rules_loader import Settings
 from fzulg_draft.web.form_input import parse_form
 from fzulg_draft.web.page_data import (

@@ -14,7 +14,13 @@ import pytest
 from fzulg_draft.ai.extraction import ExtractedEnquiry
 from fzulg_draft.records.extraction_check import Status, check_extraction
 from fzulg_draft.records.extraction_result import ReviewStatus
-from fzulg_draft.records.intake import IntakeError, IntakeForm, extract_sample, intake_fields, record_from_form
+from fzulg_draft.records.intake import (
+    IntakeError,
+    IntakeForm,
+    extract_sample,
+    intake_fields,
+    record_from_form,
+)
 from fzulg_draft.samples import load_sample_text
 
 WHEN = datetime(2026, 12, 8, 15, 0, tzinfo=UTC)
@@ -112,7 +118,7 @@ def test_the_sample_has_no_contact_details_so_they_are_questions() -> None:
 
 
 def test_changing_a_conflicting_website_answer_to_claudes_keeps_the_clients_choice() -> None:
-    """Codex QUESTION 8 Dec 14:47: the client's website answer stays when the analyst overrides it."""
+    """The client's website answer stays when the analyst overrides it."""
     claude = extract_sample(TEXT, created_at=WHEN)  # Claude reads project_stage "ongoing"
     record = record_from_form(
         IntakeForm(

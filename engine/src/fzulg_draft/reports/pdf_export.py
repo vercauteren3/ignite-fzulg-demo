@@ -1,7 +1,7 @@
 """The report as a PDF in Ignite's house style: always the same template, at most 4 pages.
 
-The application takes 2 pages and the internal notes appendix up to 2 (Lucas, 8 Dec: the full, verified
-requirement list may use 2 pages; it is removed before submitting).
+The application takes 2 pages and the internal consultant notes up to 2; the notes are removed before
+submitting.
 
 Input is the document HTML (report_document.py), as the consultant left it in the editor. A small parser
 turns it into blocks, and ReportLab lays them out:
@@ -16,7 +16,7 @@ If the result has more than MAX_PAGES pages it is laid out again with smaller ty
 warn when even that is not enough.
 
 Pure Python (ReportLab), so `pip install` is all a reviewer needs; WeasyPrint would need the system library
-pango. See docs/superpowers/specs/2026-12-08-pdf-report-design.md.
+pango.
 """
 
 from __future__ import annotations

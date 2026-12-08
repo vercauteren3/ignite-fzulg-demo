@@ -1,6 +1,6 @@
 """'Other' on every choice field: the analyst types an answer that is not one of the options.
 
-Lucas, 8 Dec: the record must flag it as typed in by the analyst, and the report still uses it.
+The record flags it as typed in by the analyst, and the report still uses it.
 """
 
 from __future__ import annotations
@@ -10,7 +10,14 @@ from datetime import UTC, datetime
 import pytest
 
 from fzulg_draft.records.extraction_result import ExtractionResult, ReviewStatus
-from fzulg_draft.records.intake import OTHER, IntakeError, IntakeForm, extract_sample, intake_fields, record_from_form
+from fzulg_draft.records.intake import (
+    OTHER,
+    IntakeError,
+    IntakeForm,
+    extract_sample,
+    intake_fields,
+    record_from_form,
+)
 from fzulg_draft.samples import load_sample_text
 
 WHEN = datetime(2026, 12, 8, 17, 0, tzinfo=UTC)

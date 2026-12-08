@@ -12,15 +12,7 @@ from __future__ import annotations
 from dataclasses import replace
 from datetime import date
 
-from fzulg_draft.rules.checklist import build_checklist
 from fzulg_draft.records.enquiry import Enquiry
-from fzulg_draft.reports.phrasing import (
-    company_voice,
-    competing_requirements,
-    contractor_sentence,
-    objective,
-    open_question,
-)
 from fzulg_draft.records.result_types import (
     SECTION_TITLES,
     VERDICT_LABELS,
@@ -33,9 +25,13 @@ from fzulg_draft.records.result_types import (
     Status,
     Verdict,
 )
-from fzulg_draft.rules.rnd_screen import screen_enquiry
-from fzulg_draft.rules.rules_loader import Settings
-from fzulg_draft.rules.tax_credit import estimate_costs, format_eur
+from fzulg_draft.reports.phrasing import (
+    company_voice,
+    competing_requirements,
+    contractor_sentence,
+    objective,
+    open_question,
+)
 from fzulg_draft.reports.text_helpers import (
     count_word,
     format_pct,
@@ -46,6 +42,10 @@ from fzulg_draft.reports.text_helpers import (
     team_noun,
     year_list,
 )
+from fzulg_draft.rules.checklist import build_checklist
+from fzulg_draft.rules.rnd_screen import screen_enquiry
+from fzulg_draft.rules.rules_loader import Settings
+from fzulg_draft.rules.tax_credit import estimate_costs, format_eur
 from fzulg_draft.rules.work_packages import map_activities
 
 LOWER_OK = {"The", "A", "An", "Two", "Three", "Several"}

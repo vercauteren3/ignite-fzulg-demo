@@ -12,7 +12,7 @@ How the rule "add, never overwrite" is kept:
   editing the same enquiry), never a silent overwrite;
 - the version chain is checked on saving: the version it replaces must already be in the store.
 
-This is the prototype's store (Lucas, 8 Dec: no server, local SQLite). What a shared server would change
+This is the prototype's store: no server, a local SQLite file. What a shared server would change
 is in docs/STORAGE.md.
 """
 

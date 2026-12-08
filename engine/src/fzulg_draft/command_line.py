@@ -15,12 +15,12 @@ from typing import Any
 
 from pydantic import ValidationError
 
-from fzulg_draft.reports.application_draft import build_draft
-from fzulg_draft.records.enquiry import validate_enquiry
-from fzulg_draft.reports.export import to_docx, to_markdown
 from fzulg_draft.ai.extraction import MODEL, ExtractedEnquiry, ExtractionError, extract_with_claude
+from fzulg_draft.records.enquiry import validate_enquiry
 from fzulg_draft.records.extraction_check import check_extraction
 from fzulg_draft.records.extraction_result import build_result
+from fzulg_draft.reports.application_draft import build_draft
+from fzulg_draft.reports.export import to_docx, to_markdown
 from fzulg_draft.rules.rules_loader import DEFAULT_CONFIG_DIR, ConfigError, load_settings
 from fzulg_draft.samples import SAMPLE_TEXTS, SAMPLES, load_sample, load_sample_text
 

@@ -21,7 +21,15 @@ from typing import Any
 
 from pydantic import BaseModel
 
-from fzulg_draft.ai.extraction import SECTIONS, Confidence, ExtractedEnquiry, Month, Number, Understanding, Years
+from fzulg_draft.ai.extraction import (
+    SECTIONS,
+    Confidence,
+    ExtractedEnquiry,
+    Month,
+    Number,
+    Understanding,
+    Years,
+)
 from fzulg_draft.reports.text_helpers import MONTHS
 
 _WORDS = {

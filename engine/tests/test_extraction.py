@@ -9,7 +9,13 @@ from typing import Any
 
 import pytest
 
-from fzulg_draft.ai.extraction import MODEL, ExtractedEnquiry, ExtractionError, extract_with_claude, load_prompt
+from fzulg_draft.ai.extraction import (
+    MODEL,
+    ExtractedEnquiry,
+    ExtractionError,
+    extract_with_claude,
+    load_prompt,
+)
 
 FIXTURE = Path(__file__).parent / "fixtures" / "musterfeld_extracted.json"
 

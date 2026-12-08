@@ -12,8 +12,8 @@ from collections.abc import Sequence
 
 from fzulg_draft.records.enquiry import Enquiry
 from fzulg_draft.records.result_types import Activity
-from fzulg_draft.rules.rules_loader import ActivityTemplate
 from fzulg_draft.reports.text_helpers import collect_evidence
+from fzulg_draft.rules.rules_loader import ActivityTemplate
 
 ACTIVITY_FIELDS: tuple[str, ...] = (
     "problem",

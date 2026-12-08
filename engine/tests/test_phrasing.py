@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from datetime import date
 
-from fzulg_draft.reports.application_draft import build_draft
 from fzulg_draft.records.enquiry import Enquiry
+from fzulg_draft.reports.application_draft import build_draft
 from fzulg_draft.reports.export import activity_line
 from fzulg_draft.reports.phrasing import company_voice, in_this_project, objective, open_question
 from fzulg_draft.rules.rules_loader import Settings
@@ -48,7 +48,7 @@ def test_work_packages_say_what_they_mean_in_this_project(
     assert any("In this project: Establishing whether the early signal of damage" in line for line in lines)
 
 
-# --- content review 8 Dec (build/2026-12-08_report_content_review.md) ---------------------------------
+# --- content review ---------------------------------------------------------------------------------
 
 from fzulg_draft.reports.phrasing import approach_object, competing_requirements, contractor_sentence  # noqa: E402
 

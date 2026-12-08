@@ -17,8 +17,9 @@ import re
 from collections.abc import Iterable, Sequence
 from html import escape as _escape
 
-from fzulg_draft.reports.application_draft import GAPS
 from fzulg_draft.records.extraction_result import ExtractionResult
+from fzulg_draft.records.result_types import Activity, Draft, Section
+from fzulg_draft.reports.application_draft import GAPS
 from fzulg_draft.reports.phrasing import (
     approach_object,
     company_voice,
@@ -27,11 +28,6 @@ from fzulg_draft.reports.phrasing import (
     objective,
     open_question,
 )
-from fzulg_draft.rules.requirements import RequirementResult, check_requirements, load_requirements
-from fzulg_draft.rules.requirements import Status as RStatus
-from fzulg_draft.records.result_types import Activity, Draft, Section
-from fzulg_draft.rules.rules_loader import load_settings
-from fzulg_draft.rules.tax_credit import format_eur
 from fzulg_draft.reports.text_helpers import (
     count_word,
     format_pct,
@@ -41,6 +37,10 @@ from fzulg_draft.reports.text_helpers import (
     team_noun,
     year_list,
 )
+from fzulg_draft.rules.requirements import RequirementResult, check_requirements, load_requirements
+from fzulg_draft.rules.requirements import Status as RStatus
+from fzulg_draft.rules.rules_loader import load_settings
+from fzulg_draft.rules.tax_credit import format_eur
 
 
 def escape(text: str) -> str:
@@ -79,7 +79,7 @@ def document_html(
 
 
 def _cover(draft: Draft, record: ExtractionResult | None) -> list[str]:
-    """Label, title, the facts line and four figure tiles, as in the first version Lucas preferred."""
+    """Label, title, the facts line and four figure tiles."""
     enquiry, costs = draft.enquiry, draft.costs
     city = record.field("company.city").value if record else None
     facts = [enquiry.company_name, *([str(city)] if city else [])]
@@ -319,7 +319,7 @@ def _size_reason(draft: Draft) -> str:
 
 
 def _notes(draft: Draft, record: ExtractionResult | None, record_notes: Sequence[str]) -> list[str]:
-    """What is still to do before filing, as a plain to-do list (Lucas, 8 Dec: item and how, no sources).
+    """What is still to do before filing, as a plain to-do list: the item and how, no sources.
 
     - Ask / Confirm / Ignite / tax office: config/requirements_fzulg.toml checked against the record's field
       statuses (requirements.py); each row is the rule's plain `ask` line.

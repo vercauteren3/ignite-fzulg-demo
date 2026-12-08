@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
-from fzulg_draft.rules.checklist import build_checklist
 from fzulg_draft.records.enquiry import Enquiry
+from fzulg_draft.rules.checklist import build_checklist
 from fzulg_draft.rules.rules_loader import Settings
 from fzulg_draft.rules.tax_credit import estimate_costs
 

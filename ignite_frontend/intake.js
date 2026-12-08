@@ -41,6 +41,28 @@ const MANUAL_SAMPLE = {
   'claim.claim_years': '2026',
 };
 
+// The brief's second test case: routine work (a website redesign). The report is held, not drafted.
+const ROUTINE_SAMPLE = {
+  'company.company_name': 'Brandt Haushaltswaren GmbH',
+  'company.city': 'Hamburg',
+  'company.business_description': 'Online retailer of household goods.',
+  'company.employees': '40',
+  'company.annual_revenue_eur': '6000000',
+  'project.problem': 'We want to redesign our company website so it looks modern and works well on mobile phones.',
+  'project.uncertainty': 'We are not sure customers will like the new design.',
+  'project.novelty': 'New design, new product photos and a new online shop plugin.',
+  'project.approach': 'An agency will build it on a standard CMS with an existing theme and migrate our content.',
+  'project.project_start': '2026-01',
+  'team.team_size': '2',
+  'team.time_share_pct': '30',
+  'costs.personnel_costs_eur': '40000',
+  'costs.contractor_costs_eur': '60000',
+  'costs.contractor': 'Web design agency',
+  'costs.equipment_depreciation_eur': '0',
+  'costs.cost_year': '2026',
+  'claim.claim_years': '2026',
+};
+
 const SAMPLE_ENQUIRY = `Musterfeld Sensorik GmbH, Augsburg, makes vibration sensors for industrial pumps. 85
 employees, annual revenue about EUR 14 million.
 They want a sensor that warns of bearing damage in a pump weeks before it fails, running on
@@ -152,7 +174,7 @@ function manualPanel() {
       + main.map(plainInput).join('') + '</div>' + (more.length ? '<details class="extra-details" data-expand="' + esc(key) + '" ' + (intake.expandedSections[key] ? 'open' : '') + '><summary>More ' + esc(key === 'costs' ? 'cost' : title.toLowerCase()) + ' details</summary><div class="grid">' + more.map(plainInput).join('') + '</div></details>' : '') + '</section>';
   }).join('');
   return '<div class="panel"><div class="panel-head"><div><h2>Client information</h2><p class="notice">Enter what you know. Leave anything else blank.</p></div>'
-    + '<button class="outline" onclick="loadManualSample()">Load sample</button></div>'
+    + '<div><button class="outline" onclick="loadManualSample()">Load sample</button> <button class="outline" onclick="loadManualSample(ROUTINE_SAMPLE)">Load routine example</button></div></div>'
     + '<div class="grid">' + countrySchemeInputs() + '</div>' + sections + '</div>'
     + '<div class="actions"><button class="outline" onclick="list()">Cancel</button><button class="primary" onclick="toReview()">Next: review information</button></div>';
 }
@@ -305,7 +327,7 @@ function readForm() {
 
 function switchMode(mode) { readForm(); intake.mode = mode; intake.errors = {}; form(); }
 function toggleMore() { readForm(); intake.showMore = !intake.showMore; form(); }
-function loadManualSample() { intake.values = {...MANUAL_SAMPLE}; intake.previous = null; intake.confirmed = new Set(); intake.errors = {}; form(); }
+function loadManualSample(sample = MANUAL_SAMPLE) { intake.values = {...sample}; intake.previous = null; intake.confirmed = new Set(); intake.errors = {}; form(); }
 function resizeEnquiry(box) { box.style.height = 'auto'; box.style.height = Math.min(box.scrollHeight, 480) + 'px'; box.style.overflowY = box.scrollHeight > 480 ? 'auto' : 'hidden'; }
 function loadSampleEnquiry() { const box = document.getElementById('enquiryText'); box.value = SAMPLE_ENQUIRY; resizeEnquiry(box); }
 
