@@ -1,0 +1,15 @@
+Call notes – Tue 8 Dec, 14:10, inbound, ~15 min
+Caller: Markus Hoff ("the technical guy") at Kesselbau Hoff GmbH, family firm in Kassel
+
+- found us via LinkedIn, a friend's company got the Forschungszulage last year
+- they build industrial boilers / heat exchangers for breweries + dairies. 120 employees incl. the workshop, turnover about €22 million last year (sister does finance, she confirmed)
+- the actual thing: customers want to get off gas. they're building a heat pump module that gives steam at 150 degrees for the brewing process. normal industrial heat pumps top out around 100-120 degrees, he says
+- problem: at those temperatures the compressor oil breaks down and they don't know yet whether any natural refrigerant stays stable long enough. "nobody has run this for more than a few hundred hours"
+- first test loop in the hall ran 300 h, then the seals failed
+- now testing two refrigerant blends and a different seal material on the test loop. it counts as a success if the loop runs 2,000 h at 150 degrees without seal or oil failure
+- project started in March 2025
+- 3 engineers on it, on average about 50% of their time
+- money per year: about €175,000 personnel for those engineers, €30,000 a year to TU Kassel for the long-run measurements under contract
+- bought a test stand, €36,000 depreciation a year, but it's also used for normal acceptance tests of their boilers
+- not part of a group, family owns it directly
+- wants to claim for 2025 and 2026
