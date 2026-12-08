@@ -1,0 +1,16 @@
+Call notes – Tue 8 Dec, 14:10, inbound, ~15 min
+Caller: Markus Hoff (says he's "the technical guy") at Kesselbau Hoff, family firm near Kassel
+
+- found us via a LinkedIn post, a friend at another company got the Forschungszulage last year
+- they build industrial boilers / heat exchangers for breweries + dairies. "about 120 people incl. the workshop", turnover he thinks 22-ish million, has to check with his sister (she does finance)
+- the actual thing: customers want to get off gas. they're trying to build a heat pump module that gives steam at 150 degrees for the brewing process. normal industrial heat pumps top out around 100-120, he says
+- problem is the compressor + the refrigerant – at those temperatures the oil breaks down and they don't know yet if any of the natural refrigerants they've looked at stays stable long enough. "nobody has run this for more than a few hundred hours"
+- built a first test loop in the hall in spring. ran 300 h, then the seals failed
+- now testing two refrigerant blends and a different seal material, want to get to 2,000 h without failure
+- started "around March last year, maybe April" – need to confirm
+- 3 engineers, one of them almost full time, the other two maybe a third of their time
+- money: he said "we've spent maybe 350k so far on people", unclear if that's per year or total since start
+- TU in Kassel does the long-run measurements for them, he didn't know the contract value, "a few tens of thousands"
+- bought a test stand for ~180k, also used for normal acceptance tests of their boilers sometimes
+- they're part of a holding? he wasn't sure, the family owns two other companies
+- wants to know if they can still claim for last year and this year
