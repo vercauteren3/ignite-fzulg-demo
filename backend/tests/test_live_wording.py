@@ -94,6 +94,22 @@ class WordingTests(unittest.TestCase):
         self.assertNotIn("AI-assisted", result["html"])
         self.assertNotIn("AI-assisted", result["markdown"])
 
+    def test_with_too_few_ai_activities_the_engine_activities_stay(self):
+        self.wording.activities = self.wording.activities[:2]
+        view = {
+            "html": "<h1>Old</h1><h2>1 Project summary</h2>Old text<h2>2 Technical uncertainty</h2>Old"
+            "<h2>3 Qualifying R&amp;D activities</h2><table>ENGINE TABLE</table>"
+            "<h2>4 Eligible costs and estimated tax credit</h2>Costs",
+            "markdown": "# Old\n\n## Qualifying R&D activities\n\nENGINE LIST\n\n"
+            "## Estimated eligible costs\n\nCosts",
+            "title": "Old",
+        }
+        result = apply_wording(view, self.wording)
+        self.assertIn("Develop a recyclable coating.", result["html"])  # AI summary used
+        self.assertIn("<table>ENGINE TABLE</table>", result["html"])
+        self.assertNotIn("<li>Compare the formulations.</li>", result["html"])
+        self.assertIn("ENGINE LIST", result["markdown"])
+
     def test_unexpected_report_shape_is_rejected(self):
         with self.assertRaises(ValueError):
             apply_wording({"html": "<h1>Old</h1>", "markdown": ""}, self.wording)
@@ -164,6 +180,16 @@ class WordingTests(unittest.TestCase):
         )
         result = validate_wording(self.wording, self.record)
         self.assertEqual(result.activities[2].field, "costs.contractor")
+
+    def test_after_the_retry_fewer_activities_are_accepted(self):
+        self.wording.activities[0].evidence = "an invented quote"
+        result = validate_wording(self.wording, self.record, need_activities=False)
+        self.assertEqual(len(result.activities), 2)
+
+    def test_after_the_retry_other_rules_still_hold(self):
+        self.wording.summary = "We are developing a recyclable coating."
+        with self.assertRaisesRegex(ValueError, "first person"):
+            validate_wording(self.wording, self.record, need_activities=False)
 
     def test_the_retry_names_the_evidence_that_was_not_found(self):
         self.wording.activities[0].evidence = "an invented quote"

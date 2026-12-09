@@ -8,7 +8,7 @@ from http.server import ThreadingHTTPServer
 
 import http_api as server
 from ai.extract import LiveExtractionUnavailableError, extract_enquiry
-from ai.report_writer import apply_wording, generate_wording, reviewed_fields
+from ai.report_writer import MIN_ACTIVITIES, apply_wording, generate_wording, reviewed_fields
 from ai.review import review_and_revise, review_report
 from fzulg_draft.ai.extraction import ExtractionError
 from fzulg_draft.records.intake import IntakeError
@@ -83,6 +83,9 @@ class Handler(server.Handler):
                         lambda draft: review_report(reviewed_fields(record), draft),
                     )
                     view = apply_wording(view, wording, record)
+                    engine_activities = (
+                        len(wording.activities) < MIN_ACTIVITIES and '<table class="doc-wp">' in view["html"]
+                    )
                     if qa is None:
                         wording_status = "AI narrative review unavailable; consultant review required"
                         quality_notes = [
@@ -93,6 +96,11 @@ class Handler(server.Handler):
                         quality_notes = [f"{x.field}: {x.detail}" for x in qa.issues]
                     else:
                         wording_status = "AI-assisted narrative checked; consultant review required"
+                    if engine_activities:
+                        quality_notes.append(
+                            f"Activities: from the rules-based draft. Only {len(wording.activities)} of the "
+                            "AI's activities could be traced to the client's own words."
+                        )
                 except Exception as exc:
                     # The engine's own draft stays: written from the client's words by fixed rules.
                     reason = str(exc) if isinstance(exc, ValueError) else type(exc).__name__

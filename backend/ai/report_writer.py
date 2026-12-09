@@ -70,7 +70,9 @@ def reviewed_fields(record):
     }
 
 
-def validate_wording(output, record):
+def validate_wording(output, record, *, need_activities=True):
+    """Raise ValueError if the text breaks a rule. With need_activities=False, fewer than MIN_ACTIVITIES
+    supported activities is accepted: the report then keeps the engine's activities (apply_wording)."""
     fields = reviewed_fields(record)
     source_numbers = {
         match.group().lower() for value in fields.values() for match in NUMBER_WORDS.finditer(value)
@@ -95,7 +97,7 @@ def validate_wording(output, record):
             supported.append(item.model_copy(update={"field": source}))
         else:
             unsupported.append(item.evidence)
-    if len(supported) < MIN_ACTIVITIES:
+    if need_activities and len(supported) < MIN_ACTIVITIES:
         detail = (
             f" (not found in the allowed fields: {'; '.join(repr(e) for e in unsupported)})"
             if unsupported
@@ -151,7 +153,8 @@ def generate_wording(record, feedback=None, previous=None):
         if response.output_parsed is None:
             raise ValueError("No structured wording returned")
         try:
-            return validate_wording(response.output_parsed, record)
+            # The retry may keep fewer evidenced activities: the summary and uncertainty are still used.
+            return validate_wording(response.output_parsed, record, need_activities=not attempt)
         except ValueError as exc:
             if attempt:
                 raise
@@ -177,10 +180,19 @@ def apply_wording(view, wording, record=None):
     before = re.sub(r"<h1>.*?</h1>", lambda _: "<h1>" + e(title) + "</h1>", before, count=1, flags=re.S)
     before = re.sub(r"<td><strong>[^<]*</strong><br>R&amp;D team</td>", "", before, count=1)
     activities_html = "".join("<li>" + e(a.text) + "</li>" for a in wording.activities)
+    # Too few activities traced to the client's words: keep the engine's activities table.
+    marker3 = "<h2>3 Qualifying R&amp;D activities</h2>"
+    engine_activities = len(wording.activities) < MIN_ACTIVITIES and marker3 in after
+    if engine_activities:
+        activities_section = marker3 + after.split(marker3, 1)[1].split(marker4, 1)[0]
+    else:
+        activities_section = marker3 + "<ul>" + activities_html + "</ul>"
     narrative = (
         "<h2>1 Project summary</h2><p>" + e(wording.summary) + "</p>"
-        '<h2>2 Technical uncertainty</h2><p class="doc-key">' + e(wording.uncertainty) + "</p>"
-        "<h2>3 Qualifying R&amp;D activities</h2><ul>" + activities_html + "</ul>"
+        '<h2>2 Technical uncertainty</h2><p class="doc-key">'
+        + e(wording.uncertainty)
+        + "</p>"
+        + activities_section
     )
     result = dict(view)
     result["title"] = title
@@ -191,6 +203,14 @@ def apply_wording(view, wording, record=None):
     if not split:
         raise ValueError("Unexpected Markdown report format")
     activities = "\n".join("- " + a.text for a in wording.activities)
+    if engine_activities:
+        found = re.search(
+            r"^## Qualifying R&D activities\n\n(.*?)\n\n(?=^## Estimated eligible costs)",
+            markdown,
+            re.M | re.S,
+        )
+        if found:
+            activities = found.group(1)
     result["markdown"] = (
         "# " + title + "\n\n"
         "## Project title and summary\n\n"
