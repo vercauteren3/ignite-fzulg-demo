@@ -52,7 +52,8 @@ ACTIVITY_FIELDS = {
     "project.work_plan",
     "costs.contractor",
 }
-MIN_ACTIVITIES = 3
+MIN_ACTIVITIES = 3  # asked of the writer on its first attempt
+MIN_SHOWN_ACTIVITIES = 2  # fewer evidenced activities than this: the engine's activities table stays
 # The application speaks about the company; the client's "we" must not reach it.
 FIRST_PERSON = re.compile(r"\b(?:we|our|ours|us)\b", re.IGNORECASE)
 NUMBER_WORDS = re.compile(
@@ -189,7 +190,7 @@ def apply_wording(view, wording, record=None):
     activities_html = "".join("<li>" + e(a.text) + "</li>" for a in wording.activities)
     # Too few activities traced to the client's words: keep the engine's activities table.
     marker3 = "<h2>3 Qualifying R&amp;D activities</h2>"
-    engine_activities = len(wording.activities) < MIN_ACTIVITIES and marker3 in after
+    engine_activities = len(wording.activities) < MIN_SHOWN_ACTIVITIES and marker3 in after
     if engine_activities:
         activities_section = marker3 + after.split(marker3, 1)[1].split(marker4, 1)[0]
     else:

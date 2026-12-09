@@ -95,7 +95,7 @@ class WordingTests(unittest.TestCase):
         self.assertNotIn("AI-assisted", result["markdown"])
 
     def test_with_too_few_ai_activities_the_engine_activities_stay(self):
-        self.wording.activities = self.wording.activities[:2]
+        self.wording.activities = self.wording.activities[:1]
         view = {
             "html": "<h1>Old</h1><h2>1 Project summary</h2>Old text<h2>2 Technical uncertainty</h2>Old"
             "<h2>3 Qualifying R&amp;D activities</h2><table>ENGINE TABLE</table>"

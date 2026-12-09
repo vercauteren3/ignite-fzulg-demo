@@ -8,7 +8,7 @@ from http.server import ThreadingHTTPServer
 
 import http_api as server
 from ai.extract import LiveExtractionUnavailableError, extract_enquiry
-from ai.report_writer import MIN_ACTIVITIES, apply_wording, generate_wording, reviewed_fields
+from ai.report_writer import MIN_SHOWN_ACTIVITIES, apply_wording, generate_wording, reviewed_fields
 from ai.review import review_and_revise, review_report
 from fzulg_draft.ai.extraction import ExtractionError
 from fzulg_draft.records.intake import IntakeError
@@ -84,7 +84,8 @@ class Handler(server.Handler):
                     )
                     view = apply_wording(view, wording, record)
                     engine_activities = (
-                        len(wording.activities) < MIN_ACTIVITIES and '<table class="doc-wp">' in view["html"]
+                        len(wording.activities) < MIN_SHOWN_ACTIVITIES
+                        and '<table class="doc-wp">' in view["html"]
                     )
                     if qa is None:
                         wording_status = "AI narrative review unavailable; consultant review required"
