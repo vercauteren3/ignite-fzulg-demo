@@ -155,6 +155,19 @@ class WordingTests(unittest.TestCase):
         )
         self.assertEqual(validate_wording(self.wording, self.record), self.wording)
 
+    def test_an_activity_may_rest_on_the_uncertainty(self):
+        self.record.fields.append(
+            SimpleNamespace(field="project.uncertainty", value="Nobody knows if it survives heating.")
+        )
+        self.wording.activities[2] = Activity(
+            text="Test whether the coating survives heating.",
+            field="project.uncertainty",
+            evidence="survives heating",
+        )
+        self.assertEqual(
+            validate_wording(self.wording, self.record).activities[2].field, "project.uncertainty"
+        )
+
     def test_an_activity_may_not_rest_on_the_problem(self):
         self.record.fields.append(
             SimpleNamespace(field="project.problem", value="Coatings are not recyclable.")

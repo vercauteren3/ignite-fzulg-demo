@@ -43,8 +43,15 @@ FIELDS = {
     "costs.contractor_details",
     "costs.contractor",
 }
-# Where an activity may come from: the client's description of the work, never the problem or the goal.
-ACTIVITY_FIELDS = {"project.approach", "project.success_criteria", "project.work_plan", "costs.contractor"}
+# Where an activity may come from: the client's description of the work or of the open technical question
+# (as the engine's activities do), never the problem or the goal.
+ACTIVITY_FIELDS = {
+    "project.approach",
+    "project.uncertainty",
+    "project.success_criteria",
+    "project.work_plan",
+    "costs.contractor",
+}
 MIN_ACTIVITIES = 3
 # The application speaks about the company; the client's "we" must not reach it.
 FIRST_PERSON = re.compile(r"\b(?:we|our|ours|us)\b", re.IGNORECASE)
